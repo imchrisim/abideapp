@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Bible Plan">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<title>180-Day Bible Plan</title>
+<meta name="claude:search" content="An iPhone-style Bible reading plan tracker for a 180-day plan that reads the whole Bible from Genesis to Revelation. Shows today's passage, lets you check off each day, and tracks progress with a ring, streak and full day-by-day list. Looks like a native iOS app with large titles, grouped lists and a bottom tab bar.">
+<style>
+/* VOICE: calm, quiet, native iOS — a daily companion, not a dashboard
+   IDEA: an Apple-style app (think Books / Reminders) running a reading plan
+   PICTURE: a big progress ring plus today's passage card at the top of Today
+   COLOUR and TYPE: iOS grouped greys, white cards, one iOS blue accent; SF system font
+   LAYOUT: large title, inset grouped lists, fixed bottom tab bar, single 560px column */
+:root{color-scheme:light dark;--bg:light-dark(#f2f2f7,#000);--card:light-dark(#fff,#1c1c1e);--ink:light-dark(#000,#fff);--sub:light-dark(#6c6c70,#98989f);--sep:light-dark(#c6c6c8,#38383a);--fill:light-dark(#e9e9ee,#2c2c2e);--acc:light-dark(#007aff,#0a84ff);--ok:light-dark(#248a3d,#30d158);--bar:light-dark(rgba(249,249,249,.92),rgba(22,22,24,.92))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.wrap{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 100px)}
+h1{font-size:34px;line-height:1.1;font-weight:700;letter-spacing:-.02em;margin:6px 4px 2px}
+.date{color:var(--sub);font-size:15px;margin:0 4px 18px}
+.group{background:var(--card);border-radius:12px;overflow:hidden;margin-bottom:28px}
+.ghead{font-size:13px;color:var(--sub);margin:0 16px 7px;text-transform:none}
+.gfoot{font-size:13px;color:var(--sub);margin:-21px 16px 28px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- TODAY -->
+<style>
+.hero{padding:22px 20px 20px;display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center}
+.ring{width:118px;height:118px;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:12;stroke-linecap:round}
+.ring .tr{stroke:var(--fill)}.ring .pr{stroke:var(--acc);transition:stroke-dashoffset .6s cubic-bezier(.2,.8,.2,1)}
+.ring b{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-size:28px;font-weight:700;line-height:1}
+.ring b small{font-size:12px;font-weight:500;color:var(--sub);margin-top:4px}
+.stats{display:grid;gap:10px}
+.stat{display:flex;justify-content:space-between;gap:8px;font-size:15px;border-bottom:.5px solid var(--sep);padding-bottom:9px}
+.stat:last-child{border:0;padding:0}.stat span{color:var(--sub)}.stat strong{font-variant-numeric:tabular-nums;white-space:nowrap}
+.today{padding:20px}
+.tag{display:inline-block;font-size:13px;font-weight:600;color:var(--acc);margin-bottom:6px}
+.psg{font-size:clamp(26px,7vw,32px);font-weight:700;line-height:1.1;letter-spacing:-.015em;text-wrap:balance;margin:0 0 6px}
+.when{color:var(--sub);font-size:15px;margin:0 0 18px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;border-radius:12px;font-weight:600;font-size:17px;text-decoration:none}
+.btn.pri{background:var(--acc);color:#fff}
+.btn.done{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.btn.sec{background:var(--fill);color:var(--acc);margin-top:10px}
+.note{padding:13px 16px;font-size:15px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.note button{color:var(--acc);font-weight:600;font-size:15px;min-height:44px;white-space:nowrap}
+.mini{display:flex;align-items:center;gap:12px;padding:12px 16px;min-height:56px;border-bottom:.5px solid var(--sep);margin-left:0}
+.mini:last-child{border:0}
+.mini .d{font-size:13px;color:var(--sub);width:56px;flex:none}
+.mini .p{flex:1;font-size:16px}
+</style>
+<section id="v-today" class="view">
+  <h1>Today</h1>
+  <p class="date" id="todayDate"></p>
+  <div class="group hero">
+    <div class="ring"><svg viewBox="0 0 120 120"><circle class="tr" cx="60" cy="60" r="52"/><circle class="pr" id="ringP" cx="60" cy="60" r="52" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg><b><span id="pct">0%</span><small id="ofN">0 of 180</small></b></div>
+    <div class="stats">
+      <div class="stat"><span>Plan day</span><strong id="sDay">–</strong></div>
+      <div class="stat"><span>Streak</span><strong id="sStreak">–</strong></div>
+      <div class="stat"><span>Remaining</span><strong id="sLeft">–</strong></div>
+    </div>
+  </div>
+  <div class="group" id="behind" hidden></div>
+  <div class="group today">
+    <span class="tag" id="tTag"></span>
+    <h2 class="psg" id="tPsg"></h2>
+    <p class="when" id="tWhen"></p>
+    <button class="btn pri" id="tMark"></button>
+    <a class="btn sec" id="tRead" href="#" target="_blank" rel="noopener">Open passage</a>
+  </div>
+  <p class="ghead">Coming up</p>
+  <div class="group" id="upNext"></div>
+</section>
+
+<!-- PLAN -->
+<style>
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--fill);border-radius:9px;padding:2px;margin:0 0 14px}
+.seg button{min-height:36px;border-radius:7px;font-size:14px;font-weight:500}
+.seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.15);font-weight:600}
+.search{width:100%;min-height:40px;border-radius:10px;border:0;background:var(--fill);color:var(--ink);font:16px/1 inherit;font-family:inherit;padding:0 14px;margin:0 0 12px}
+.row{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:10px 16px;min-height:58px;position:relative}
+.row+.row::before{content:"";position:absolute;top:0;left:58px;right:0;border-top:.5px solid var(--sep)}
+.chk{width:26px;height:26px;border-radius:50%;border:2px solid var(--sep);flex:none;display:grid;place-content:center;transition:background .2s,border-color .2s}
+.row.on .chk{background:var(--acc);border-color:var(--acc)}
+.chk svg{width:14px;height:14px;opacity:0}.row.on .chk svg{opacity:1}
+.row .t{flex:1;display:grid;gap:1px}
+.row .t b{font-weight:400;font-size:17px}.row.on .t b{color:var(--sub)}
+.row .t small{font-size:13px;color:var(--sub)}
+.row.cur .t small{color:var(--acc);font-weight:600}
+.empty{padding:28px 16px;text-align:center;color:var(--sub)}
+</style>
+<section id="v-plan" class="view" hidden>
+  <h1>Plan</h1>
+  <p class="date" id="planSub"></p>
+  <input class="search" id="q" type="search" placeholder="Search books or day number" aria-label="Search">
+  <div class="seg" role="group" aria-label="Filter">
+    <button data-f="all" aria-pressed="true">All</button><button data-f="todo" aria-pressed="false">Unread</button><button data-f="done" aria-pressed="false">Read</button>
+  </div>
+  <div id="list"></div>
+</section>
+
+<!-- SETTINGS -->
+<style>
+.set{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 16px;min-height:50px;position:relative}
+.set+.set::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:.5px solid var(--sep)}
+.set input[type=date],.set select{font:inherit;font-size:16px;color:var(--acc);background:var(--fill);border:0;border-radius:8px;padding:6px 10px;min-height:36px}
+.set.red button{color:#ff3b30;width:100%;text-align:left;min-height:44px}
+.set.link button{color:var(--acc);width:100%;text-align:left;min-height:44px}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.4);display:grid;place-items:end center;padding:16px;padding-bottom:calc(env(safe-area-inset-bottom) + 16px);z-index:20}
+.sheet[hidden]{display:none}
+.sheet .box{width:100%;max-width:520px;display:grid;gap:8px}
+.sheet .msg{background:var(--card);border-radius:14px;padding:16px;text-align:center;font-size:13px;color:var(--sub)}
+.sheet .msg b{display:block;color:var(--ink);font-size:15px;margin-bottom:4px}
+.sheet button{background:var(--card);border-radius:14px;min-height:56px;font-size:19px}
+.sheet .del{color:#ff3b30}.sheet .can{color:var(--acc);font-weight:600}
+</style>
+<section id="v-settings" class="view" hidden>
+  <h1>Settings</h1>
+  <p class="date">180-Day Bible Reading Plan</p>
+  <p class="ghead">Schedule</p>
+  <div class="group">
+    <label class="set"><span>Start date</span><input type="date" id="start"></label>
+    <label class="set"><span>Today's reading</span><select id="mode"><option value="cal">Follow calendar</option><option value="pace">My own pace</option></select></label>
+    <label class="set"><span>Bible version</span><select id="ver"><option>ESV</option><option>NIV</option><option>KJV</option><option>NKJV</option><option>NLT</option><option>CSB</option><option>NASB</option></select></label>
+  </div>
+  <p class="gfoot">“Follow calendar” shows the day matching your start date. “My own pace” always shows your next unread day.</p>
+  <p class="ghead">Progress</p>
+  <div class="group">
+    <div class="set link"><button id="catchUp">Mark all past days as read</button></div>
+    <div class="set red"><button id="reset">Reset all progress</button></div>
+  </div>
+  <p class="gfoot">Progress is saved on this device.</p>
+</section>
+</div>
+
+<!-- TAB BAR + TOAST -->
+<style>
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--bar);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--sep);display:grid;grid-template-columns:repeat(3,1fr);padding:6px 0 calc(env(safe-area-inset-bottom) + 6px);z-index:10}
+.tabs a{display:grid;justify-items:center;gap:2px;font-size:10px;font-weight:500;color:var(--sub);text-decoration:none;min-height:44px;padding-top:2px}
+.tabs a[aria-current=page]{color:var(--acc)}
+.tabs svg{width:26px;height:26px}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 76px);transform:translate(-50%,20px);opacity:0;background:light-dark(#1c1c1e,#3a3a3c);color:#fff;border-radius:22px;padding:10px 10px 10px 18px;display:flex;align-items:center;gap:12px;font-size:15px;transition:.25s;pointer-events:none;z-index:15;white-space:nowrap}
+.toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.toast button{color:#64d2ff;font-weight:600;min-height:36px;padding:0 8px}
+</style>
+<nav class="tabs" aria-label="Tabs">
+  <a href="#today" data-v="today"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 2v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2V2h-2v2H9V2H7zm-2 7h14v11H5V9zm2 3v3h3v-3H7z"/></svg>Today</a>
+  <a href="#plan" data-v="plan"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 3h7a3 3 0 0 1 1 .2A3 3 0 0 1 13 3h7a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-6.3a1.7 1.7 0 0 0-1.7 1.7h-2A1.7 1.7 0 0 0 8.3 19H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm1 2v12h3.3c.6 0 1.2.1 1.7.4V6a1 1 0 0 0-1-1H5zm9 0a1 1 0 0 0-1 1v11.4c.5-.3 1.1-.4 1.7-.4H19V5h-5z"/></svg>Plan</a>
+  <a href="#settings" data-v="settings"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10.3 2h3.4l.5 2.6c.6.2 1.1.5 1.6.9l2.5-.9 1.7 3-2 1.7a7 7 0 0 1 0 1.8l2 1.7-1.7 3-2.5-.9c-.5.4-1 .7-1.6.9l-.5 2.6h-3.4l-.5-2.6a7 7 0 0 1-1.6-.9l-2.5.9-1.7-3 2-1.7a7 7 0 0 1 0-1.8l-2-1.7 1.7-3 2.5.9c.5-.4 1-.7 1.6-.9L10.3 2zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z" transform="translate(0 1.5)"/></svg>Settings</a>
+</nav>
+<div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="undo">Undo</button></div>
+<div class="sheet" id="sheet" hidden><div class="box"><div class="msg"><b id="shT"></b><span id="shM"></span></div><button class="del" id="shOk"></button><button class="can" id="shNo">Cancel</button></div></div>
+
+<script>
+{
+const PLAN=["Genesis 1:1-6:8","Genesis 6:9-11:26","Genesis 11:27-19:38","Genesis 20:1-25:11","Genesis 25:12-30:43","Genesis 31:1-36:43","Genesis 37:1-41:57","Genesis 42:1-46:34","Genesis 47:1-50:26","Exodus 1:1-7:7","Exodus 7:8-12:51","Exodus 13:1-18:27","Exodus 19:1-24:18","Exodus 25:1-31:18","Exodus 32:1-34:35","Exodus 35:1-40:38","Leviticus 1:1-6:7","Leviticus 6:8-10:20","Leviticus 11:1-15:33","Leviticus 16:1-22:33","Leviticus 23:1-27:34","Numbers 1:1-5:31","Numbers 6:1-10:36","Numbers 11:1-17:13","Numbers 18:1-24:25","Numbers 25:1-31:54","Numbers 32:1-36:13","Deuteronomy 1:1-4:49","Deuteronomy 5:1-11:32","Deuteronomy 12:1-18:22","Deuteronomy 19:1-26:19","Deuteronomy 27:1-30:20","Deuteronomy 31:1-34:12","Joshua 1:1-6:27","Joshua 7:1-12:24","Joshua 13:1-19:51","Joshua 20:1-24:33","Judges 1:1-5:31","Judges 6:1-10:5","Judges 10:6-16:31","Judges 17:1-21:25","Ruth","1 Samuel 1:1-7:17","1 Samuel 8:1-15:35","1 Samuel 16:1-22:23","1 Samuel 23:1-31:13","2 Samuel 1:1-8:18","2 Samuel 9:1-14:33","2 Samuel 15:1-20:26","2 Samuel 21:1-24:25","1 Kings 1:1-5:18","1 Kings 6:1-11:43","1 Kings 12:1-16:34","1 Kings 17:1-22:53","2 Kings 1:1-7:20","2 Kings 8:1-13:25","2 Kings 14:1-20:21","2 Kings 21:1-25:30","1 Chronicles 1:1-5:26","1 Chronicles 6:1-10:14","1 Chronicles 11:1-18:17","1 Chronicles 19:1-26:32","1 Chronicles 27:1-2 Chronicles 5:14","2 Chronicles 6:1-12:16","2 Chronicles 13:1-20:37","2 Chronicles 21:1-28:27","2 Chronicles 29:1-36:23","Ezra","Nehemiah 1:1-6:19","Nehemiah 7:1-13:31","Esther","Job 1:1-14:22","Job 15:1-28:28","Job 29:1-37:24","Job 38:1-42:17","Psalms 1-12","Psalms 13-24","Psalms 25-36","Psalms 37-48","Psalms 49-60","Psalms 61-72","Psalms 73-82","Psalms 83-94","Psalms 95-106","Psalms 107-118","Psalms 119-130","Psalms 131-140","Psalms 141-150","Proverbs 1:1-9:18","Proverbs 10:1-15:33","Proverbs 16:1-22:16","Proverbs 22:17-26:28","Proverbs 27:1-31:31","Ecclesiastes","Song of Solomon","Isaiah 1:1-6:13","Isaiah 7:1-12:6","Isaiah 13:1-20:6","Isaiah 21:1-27:13","Isaiah 28:1-35:10","Isaiah 36:1-39:8","Isaiah 40:1-48:22","Isaiah 49:1-54:17","Isaiah 55:1-66:24","Jeremiah 1:1-6:30","Jeremiah 7:1-12:17","Jeremiah 13:1-20:18","Jeremiah 21:1-28:17","Jeremiah 29:1-33:26","Jeremiah 34:1-39:18","Jeremiah 40:1-45:5","Jeremiah 46:1-49:39","Jeremiah 50:1-52:34","Lamentations","Ezekiel 1:1-7:27","Ezekiel 8:1-13:23","Ezekiel 14:1-19:14","Ezekiel 20:1-24:27","Ezekiel 25:1-32:32","Ezekiel 33:1-39:29","Ezekiel 40:1-43:11","Ezekiel 43:12-48:35","Daniel 1:1-4:37","Daniel 5:1-7:28","Daniel 8:1-12:13","Hosea","Joel","Amos","Obadiah","Jonah","Micah","Nahum","Habakkuk","Zephaniah","Haggai","Zechariah","Malachi","Matthew 1:1-7:29","Matthew 8:1-13:53","Matthew 13:54-19:2","Matthew 19:3-26:2","Matthew 26:3-28:20","Mark 1:1-6:6","Mark 6:7-10:52","Mark 11:1-16:20","John 1:1-7:52","John 7:53-11:57","John 12:1-17:26","John 18:1-21:25","Luke 1:1-4:30","Luke 4:31-9:50","Luke 9:51-14:35","Luke 15:1-19:44","Luke 19:45-24:53","Acts 1:1-6:15","Acts 7:1-12:25","Acts 13:1-18:22","Acts 18:23-23:35","Acts 24:1-28:31","Romans 1:1-8:39","Romans 9:1-16:27","1 Corinthians 1:1-6:20","1 Corinthians 7:1-16:24","2 Corinthians","Galatians","Ephesians","Philippians","Colossians & Philemon","1 & 2 Thessalonians","1 & 2 Timothy","Titus","Hebrews 1:1-7:28","Hebrews 8:1-13:25","James","1 Peter","2 Peter & Jude","1, 2 & 3 John","Revelation 1:1-8:5","Revelation 8:6-16:21","Revelation 17:1-22:21"];
+const N=PLAN.length,KEY="bible180-v2",DAY=864e5;
+const Q={"Colossians & Philemon":"Colossians; Philemon","1 & 2 Thessalonians":"1 Thessalonians; 2 Thessalonians","1 & 2 Timothy":"1 Timothy; 2 Timothy","2 Peter & Jude":"2 Peter; Jude","1, 2 & 3 John":"1 John; 2 John; 3 John"};
+const $=id=>document.getElementById(id);
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const parse=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const today=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
+const fmt=(d,o)=>d.toLocaleDateString(undefined,o||{weekday:"short",month:"short",day:"numeric"});
+const START="2026-11-18";
+let S={start:START,done:{},mode:"cal",ver:"ESV"};
+for(let i=1;i<20;i++)S.done[i]=ymd(new Date(parse(START).getTime()+(i-1)*DAY+3600e3*3));
+try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.start)S=Object.assign(S,v)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const dateOf=i=>new Date(parse(S.start).getTime()+(i-1)*DAY+3600e3*3);
+const calDay=()=>Math.round((today()-parse(S.start))/DAY)+1;
+const doneCount=()=>Object.keys(S.done).length;
+const nextUnread=()=>{for(let i=1;i<=N;i++)if(!S.done[i])return i;return 0};
+const focusDay=()=>{if(S.mode==="pace")return nextUnread()||N;return Math.min(Math.max(calDay(),1),N)};
+const link=i=>`https://www.biblegateway.com/passage/?search=${encodeURIComponent(Q[PLAN[i-1]]||PLAN[i-1])}&version=${S.ver}`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const check='<svg viewBox="0 0 14 14"><path d="M2.5 7.5l3 3 6-7" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function streak(){let c=0,i=S.mode==="pace"?nextUnread()-1:Math.min(calDay(),N);if(S.mode==="pace"&&i<0)i=N;if(S.mode!=="pace"&&!S.done[i])i--;while(i>=1&&S.done[i]){c++;i--}return c}
+
+let lastUndo=null,tTimer;
+function toast(msg,undo){$("toastMsg").textContent=msg;lastUndo=undo;$("undo").hidden=!undo;$("toast").classList.add("show");clearTimeout(tTimer);tTimer=setTimeout(()=>$("toast").classList.remove("show"),3500)}
+$("undo").onclick=()=>{if(lastUndo){lastUndo();lastUndo=null;save();render()}$("toast").classList.remove("show")};
+function toggle(i){const was=!!S.done[i];if(was)delete S.done[i];else S.done[i]=ymd(today());save();render();
+  toast(was?`Day ${i} marked unread`:`Day ${i} complete`,()=>{if(was)S.done[i]=ymd(today());else delete S.done[i]})}
+
+function renderToday(){
+  $("todayDate").textContent=fmt(today(),{weekday:"long",month:"long",day:"numeric"});
+  const n=doneCount(),p=n/N;
+  $("ringP").style.strokeDashoffset=326.7*(1-p);
+  $("pct").textContent=Math.round(p*100)+"%";$("ofN").textContent=`${n} of ${N}`;
+  const cd=calDay();
+  $("sDay").textContent=cd<1?`Starts in ${1-cd}d`:cd>N?"Finished":`${cd} of ${N}`;
+  const st=streak();$("sStreak").textContent=st+(st===1?" day":" days");
+  $("sLeft").textContent=(N-n)+" days";
+  const i=focusDay(),d=!!S.done[i];
+  $("tTag").textContent=n===N?"Plan complete":cd<1&&S.mode==="cal"?`Day 1 · starts ${fmt(dateOf(1))}`:`Day ${i}`+(S.mode==="cal"&&cd>=1&&cd<=N?" · Today's reading":" · Up next");
+  $("tPsg").textContent=PLAN[i-1];
+  $("tWhen").textContent=d?`Read on ${fmt(parse(S.done[i]))}`:`Scheduled for ${fmt(dateOf(i))}`;
+  const b=$("tMark");b.className="btn "+(d?"done":"pri");b.innerHTML=d?check.replace('#fff','currentColor')+" Completed":"Mark as read";
+  b.onclick=()=>toggle(i);$("tRead").href=link(i);$("tRead").textContent=`Read in ${S.ver}`;
+  // behind banner
+  const miss=[];if(S.mode==="cal")for(let k=1;k<Math.min(cd,N+1);k++)if(!S.done[k])miss.push(k);
+  const bh=$("behind");
+  if(miss.length){bh.hidden=false;bh.innerHTML=`<div class="note"><span>You have ${miss.length} earlier ${miss.length===1?"day":"days"} unread, starting with Day ${miss[0]}.</span><button id="goMiss">Show</button></div>`;
+    $("goMiss").onclick=()=>{filter="todo";location.hash="plan"}}else bh.hidden=true;
+  const up=[];for(let k=i+1;k<=N&&up.length<3;k++)if(!S.done[k])up.push(k);
+  $("upNext").innerHTML=up.length?up.map(k=>`<a class="mini" href="${link(k)}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none"><span class="d">Day ${k}</span><span class="p">${esc(PLAN[k-1])}</span><span class="d" style="text-align:right">${esc(fmt(dateOf(k),{month:"short",day:"numeric"}))}</span></a>`).join(""):`<div class="empty">Nothing left — well done.</div>`;
+}
+
+let filter="all";
+function renderPlan(){
+  const q=$("q").value.trim().toLowerCase(),cur=focusDay();
+  $("planSub").textContent=`${doneCount()} of ${N} read · started ${fmt(parse(S.start),{month:"long",day:"numeric",year:"numeric"})}`;
+  document.querySelectorAll(".seg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.f===filter));
+  const sections=[["Old Testament",1,137],["New Testament",138,180]];
+  let html="";
+  for(const[name,a,z]of sections){
+    const rows=[];
+    for(let i=a;i<=z;i++){const d=!!S.done[i];
+      if(filter==="todo"&&d||filter==="done"&&!d)continue;
+      if(q&&!(PLAN[i-1].toLowerCase().includes(q)||String(i)===q))continue;
+      rows.push(`<button class="row${d?" on":""}${i===cur?" cur":""}" data-i="${i}" id="d${i}" aria-pressed="${d}"><span class="chk">${check}</span><span class="t"><b>${esc(PLAN[i-1])}</b><small>Day ${i} · ${i===cur?"Today · ":""}${esc(fmt(dateOf(i)))}</small></span></button>`)}
+    if(rows.length)html+=`<p class="ghead">${name}</p><div class="group">${rows.join("")}</div>`;
+  }
+  $("list").innerHTML=html||`<div class="group"><div class="empty">No days match.</div></div>`;
+}
+$("list").onclick=e=>{const r=e.target.closest(".row");if(r)toggle(+r.dataset.i)};
+$("q").oninput=renderPlan;
+document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{filter=b.dataset.f;renderPlan()});
+
+function renderSettings(){$("start").value=S.start;$("mode").value=S.mode;$("ver").value=S.ver}
+$("start").onchange=e=>{if(e.target.value){S.start=e.target.value;save();render()}};
+$("mode").onchange=e=>{S.mode=e.target.value;save();render()};
+$("ver").onchange=e=>{S.ver=e.target.value;save();render()};
+
+let sheetCb=null;
+function ask(t,m,ok,cb){$("shT").textContent=t;$("shM").textContent=m;$("shOk").textContent=ok;sheetCb=cb;$("sheet").hidden=false;$("shNo").focus()}
+$("shNo").onclick=()=>{$("sheet").hidden=true};
+$("sheet").onclick=e=>{if(e.target.id==="sheet")$("sheet").hidden=true};
+$("shOk").onclick=()=>{$("sheet").hidden=true;if(sheetCb)sheetCb()};
+$("reset").onclick=()=>ask("Reset all progress?","Every day will be marked unread. You can undo right after.","Reset Progress",()=>{const old=S.done;S.done={};save();render();toast("Progress reset",()=>{S.done=old})});
+$("catchUp").onclick=()=>{const cd=Math.min(calDay()-1,N);if(cd<1){toast("No past days yet");return}
+  ask(`Mark days 1–${cd} as read?`,"Use this if you've already been following the plan.","Mark as Read",()=>{const old={...S.done};for(let i=1;i<=cd;i++)if(!S.done[i])S.done[i]=ymd(today());save();render();toast(`Days 1–${cd} marked read`,()=>{S.done=old})})};
+
+function route(){const v=["today","plan","settings"].includes(location.hash.slice(1))?location.hash.slice(1):"today";
+  document.querySelectorAll(".view").forEach(s=>s.hidden=s.id!=="v-"+v);
+  document.querySelectorAll(".tabs a").forEach(a=>{if(a.dataset.v===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+  render();window.scrollTo(0,0);
+  if(v==="plan"){const el=$("d"+focusDay());if(el&&filter==="all"&&!$("q").value)el.scrollIntoView({block:"center"})}}
+function render(){renderToday();renderPlan();renderSettings()}
+addEventListener("hashchange",route);
+route();
+}
+</script>
+</body>
+</html>
