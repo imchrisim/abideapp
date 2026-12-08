@@ -61,7 +61,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .star{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;pointer-events:none}
 .skybg{position:fixed;left:0;right:0;top:0;height:460px;z-index:-1;background:var(--skyg,linear-gradient(180deg,#2c3a6b,#6b5b95 32%,#e08a7a 68%,#f6c99a));transition:background .6s}
 .skybg .deco{position:absolute;left:0;right:0;top:0;height:360px;overflow:hidden}
-.sbar{position:fixed;top:0;left:0;right:0;z-index:9;height:calc(env(safe-area-inset-top) + 46px);padding-top:env(safe-area-inset-top);display:grid;place-items:center;color:var(--ink);font-size:16px;font-weight:600;pointer-events:none;
+.sbar{position:fixed;top:0;left:0;right:0;z-index:9;height:calc(env(safe-area-inset-top) + 54px);padding-top:env(safe-area-inset-top);display:grid;place-items:center;color:var(--ink);font-size:18px;font-weight:600;pointer-events:none;
   background:color-mix(in srgb,var(--page) 82%,transparent);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);
   opacity:calc(1 - var(--hfade,1));border-bottom:1px solid var(--line)}
 .sbar span{transform:translateY(calc(var(--hfade,1) * 6px))}
@@ -449,14 +449,16 @@ const VFONTS=[["Lora","Lora · warm and readable",1,400],["Cormorant Garamond","
 function applyFont(){const f=VFONTS.find(x=>x[0]===S.vFont)||VFONTS[0],r=document.documentElement.style;r.setProperty("--vf",`"${f[0]}"`);r.setProperty("--vs",f[2]);r.setProperty("--vw",f[3])}
 $("vFont").innerHTML=VFONTS.map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join("");
 $("vFont").onchange=e=>{S.vFont=e.target.value;save();renderAll()};
-function openVerse(){const cv=S.verse||{},ref=(cv.ref||"").trim();$("vFull").textContent=cv.text||"";$("vFr").textContent=ref?dash(ref):"";$("vFr").hidden=!ref;
+const DEFAULT_VERSE={text:"I am the vine; you are the branches. Whoever abides in me and I in him, he it is that bears much fruit, for apart from me you can do nothing.",ref:"John 15:5"};
+const curVerse=()=>((S.verse&&(S.verse.text||"").trim())?S.verse:DEFAULT_VERSE);
+function openVerse(){const cv=curVerse(),ref=(cv.ref||"").trim();$("vFull").textContent=cv.text||"";$("vFr").textContent=ref?dash(ref):"";$("vFr").hidden=!ref;
   $("vRd").hidden=!ref;if(ref){$("vRd").href=gateway(ref);$("vRd").textContent=`Read in ${S.ver}`}$("vmodal").hidden=false;$("vX").focus()}
 const closeVerse=()=>{$("vmodal").hidden=true};
 $("vX").onclick=closeVerse;$("vmodal").onclick=e=>{if(e.target.id==="vmodal")closeVerse()};
 addEventListener("keydown",e=>{if(e.key==="Escape")closeVerse()});
 function renderToday(){applyTime();applyFont();
   $("tDate").textContent=fmt(today(),{weekday:"long",month:"long",day:"numeric"});
-  const cv=S.verse||{},txt=(cv.text||"").trim(),ref=(cv.ref||"").trim(),LIM=195,long=txt.length>LIM;
+  const cv=curVerse(),txt=(cv.text||"").trim(),ref=(cv.ref||"").trim(),LIM=195,long=txt.length>LIM;
   $("verse").hidden=!txt;
   if(txt){let cut=txt;if(long){cut=txt.slice(0,LIM);cut=cut.slice(0,cut.lastIndexOf(" ")).replace(/[\s,;:.\-–—]+$/,"")+"…"}
     const p=$("vtx"),CARET='<button class="caret" id="vMore" aria-label="Show the full verse"><svg viewBox="0 0 9 15"><path d="M1.5 1.5l6 6-6 6" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
@@ -469,8 +471,8 @@ function renderToday(){applyTime();applyFont();
 function renderSettings(){$("ver").value=S.ver;
   const cv=S.verse||{};if(document.activeElement!==$("vText"))$("vText").value=cv.text||"";if(document.activeElement!==$("vRef"))$("vRef").value=cv.ref||"";
   $("vRef").placeholder="e.g. Psalm 23:1";$("vFont").value=(VFONTS.find(x=>x[0]===S.vFont)||VFONTS[0])[0];
-  $("vPrev").textContent=(cv.text||"").trim()?(cv.text.length>90?cv.text.slice(0,cv.text.lastIndexOf(" ",90))+"…":cv.text):"The Lord is my shepherd; I shall not want.";
-  $("vNote").textContent=(cv.text||"").trim()?"Your verse shows under the greeting on Today until you change or clear it.":"Paste any verse to show it under the greeting on Today.";MODULES.forEach(m=>m.syncSettings&&m.syncSettings());renderSync()}
+  {const pv=curVerse().text;$("vPrev").textContent=pv.length>90?pv.slice(0,pv.lastIndexOf(" ",90))+"…":pv;}
+  $("vNote").textContent=(cv.text||"").trim()?"Your verse shows under the greeting on Today until you change or clear it. Clearing it brings back John 15:5.":"Showing John 15:5 by default. Paste any verse to replace it.";MODULES.forEach(m=>m.syncSettings&&m.syncSettings());renderSync()}
 function renderAll(){renderToday();TABBED.forEach(m=>m.render());renderSettings()}
 $("resetAll").onclick=()=>ask("Reset all progress?","Every section will be marked unread. You can undo right after.","Reset Progress",()=>{const old=JSON.parse(JSON.stringify(S));MODULES.forEach(m=>m.reset());save();renderAll();toast("Progress reset",()=>{S=old})});
 
