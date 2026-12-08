@@ -5,265 +5,535 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Bible Plan">
-<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Abide">
+<meta name="theme-color" content="#2c3a6b">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
-<title>180-Day Bible Plan</title>
-<meta name="claude:search" content="An iPhone-style Bible reading plan tracker for a 180-day plan that reads the whole Bible from Genesis to Revelation. Shows today's passage, lets you check off each day, and tracks progress with a ring, streak and full day-by-day list. Looks like a native iOS app with large titles, grouped lists and a bottom tab bar.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital@1&family=Cormorant+Garamond:ital,wght@1,500&family=EB+Garamond:ital@1&family=Crimson+Text:ital@1&family=Playfair+Display:ital@1&family=Libre+Baskerville:ital@1&display=swap" rel="stylesheet">
+<title>Abide</title>
+<meta name="claude:search" content="Abide is a daily tracker for spiritual habits: a verse you paste in yourself, set in an elegant italic serif, a daily devotional schedule with links to outside devotionals, a daily psalm, and a 180-day read-through-the-Bible plan. The Today screen has a sky header that changes with the time of day, from dawn to night. Check off each reading and sync across devices.">
 <style>
-/* VOICE: calm, quiet, native iOS — a daily companion, not a dashboard
-   IDEA: an Apple-style app (think Books / Reminders) running a reading plan
-   PICTURE: a big progress ring plus today's passage card at the top of Today
-   COLOUR and TYPE: iOS grouped greys, white cards, one iOS blue accent; SF system font
-   LAYOUT: large title, inset grouped lists, fixed bottom tab bar, single 560px column */
-:root{color-scheme:light dark;--bg:light-dark(#f2f2f7,#000);--card:light-dark(#fff,#1c1c1e);--ink:light-dark(#000,#fff);--sub:light-dark(#6c6c70,#98989f);--sep:light-dark(#c6c6c8,#38383a);--fill:light-dark(#e9e9ee,#2c2c2e);--acc:light-dark(#007aff,#0a84ff);--ok:light-dark(#248a3d,#30d158);--bar:light-dark(rgba(249,249,249,.92),rgba(22,22,24,.92))}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* VOICE: calm, warm, gentle — a morning companion, no scorekeeping
+   IDEA: the light of the day; the sky above Today follows the clock (morning, afternoon, evening, night)
+   PICTURE: a gradient sky with sun or moon, greeting and verse of the week; white sheet of section cards below
+   COLOUR and TYPE: each practice keeps its own colour (devotional coral, psalm green, Bible blue); system font
+   LAYOUT: sky band, overlapping rounded sheet, cards with one row per reading, bottom tab bar */
+:root{--page:#fff;--card:#fff;--ink:#1d1b26;--sub:#837f99;--faint:#b5b1c6;--line:#efedf4;--ring:#d3cfe1;--tab:rgba(255,255,255,.94);--shadow:0 1px 2px rgba(30,20,60,.06),0 8px 24px rgba(30,20,60,.08);--fill:#f3f2f7;
+  --acc:#e0705f;--dev:#e8794f;--ps:#2f9e6e;--bib:#4f6bd8;--red:#e5484d;color-scheme:light}
+:root.night{--page:#0f1226;--card:#181c36;--ink:#eef0ff;--sub:#9aa0c4;--faint:#5d6390;--line:#262b4d;--ring:#3a4170;--tab:rgba(15,18,38,.94);--shadow:none;--fill:#20254a;--dev:#f0915e;--ps:#4cc28d;--bib:#8b9cff;color-scheme:dark}
+:root.p-morning{--acc:#e0705f}:root.p-afternoon{--acc:#2f7fd0}:root.p-evening{--acc:#d4516a}:root.p-night{--acc:#8b9cff}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
-.wrap{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 100px)}
-h1{font-size:34px;line-height:1.1;font-weight:700;letter-spacing:-.02em;margin:6px 4px 2px}
-.date{color:var(--sub);font-size:15px;margin:0 4px 18px}
-.group{background:var(--card);border-radius:12px;overflow:hidden;margin-bottom:28px}
-.ghead{font-size:13px;color:var(--sub);margin:0 16px 7px;text-transform:none}
-.gfoot{font-size:13px;color:var(--sub);margin:-21px 16px 28px}
-button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
-button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+body{margin:0;background:var(--page);color:var(--ink);font:17px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Inter,Roboto,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;transition:background .4s}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+a{color:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div class="wrap">
 
-<!-- TODAY -->
+<!-- Sky header (Today) -->
 <style>
-.hero{padding:22px 20px 20px;display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center}
-.ring{width:118px;height:118px;position:relative}
+.sky{position:relative;overflow:hidden;color:#fff;padding:calc(env(safe-area-inset-top) + 44px) 28px 72px;text-align:center;min-height:310px;background:none}
+.sky .in{position:relative;z-index:1;max-width:520px;margin:0 auto;opacity:var(--hfade,1);transform:translateY(calc((1 - var(--hfade,1)) * -14px))}
+.sky .dt{font-size:14px;font-weight:500;opacity:.85;margin:0 0 4px}
+.sky h1{font-size:clamp(32px,9vw,40px);font-weight:700;letter-spacing:-.02em;line-height:1.05;margin:0}
+.verse{margin:0 auto;max-width:350px;color:#fff;text-shadow:0 1px 10px rgba(0,0,0,.2)}
+.verse::before{content:"";display:block;width:28px;height:1.5px;border-radius:1px;background:rgba(255,255,255,.55);margin:20px auto 16px}
+.hand{font-family:var(--vf,Lora),ui-serif,"New York",Georgia,serif;font-style:italic;font-weight:var(--vw,400)}
+.vtx{font-size:calc(14px * var(--vs,1));line-height:1.55;opacity:.96;margin:0;cursor:default}
+.vtx.more{cursor:pointer}
+.caret{display:inline-grid;place-content:center;width:1.3em;height:1.3em;margin-left:.4em;vertical-align:-.3em;font-size:inherit;border-radius:50%;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.3)}
+.caret svg{width:.36em;height:.56em}
+.vref{display:inline-flex;align-items:center;font-size:13px;font-weight:600;opacity:.85;margin-top:10px;color:#fff;text-decoration:none}
+.vmodal{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:24px;background:rgba(10,12,30,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);animation:fade .2s ease-out}
+.vmodal[hidden]{display:none}
+.vbox{position:relative;width:100%;max-width:440px;max-height:80vh;overflow:auto;background:var(--card);color:var(--ink);border-radius:24px;padding:34px 26px 22px;box-shadow:0 20px 60px rgba(0,0,0,.3);animation:rise .25s ease-out}
+.vbox .vfull{font-size:calc(20px * var(--vs,1));line-height:1.55;margin:0;text-align:center}
+.fprev{font-size:calc(16px * var(--vs,1));line-height:1.55;color:var(--ink);background:var(--fill);border-radius:10px;padding:10px 12px;margin:0}
+.vbox .vfr{font-size:14px;font-weight:600;color:var(--sub);margin:14px 0 20px;text-align:center}
+.vbox .x{position:absolute;top:10px;right:10px;width:44px;height:44px;display:grid;place-content:center;color:var(--sub);font-size:26px;line-height:1}
+.vbox .rd{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:14px;background:var(--fill);color:var(--acc);font-weight:600;text-decoration:none}
+@keyframes fade{from{opacity:0}}@keyframes rise{from{transform:translateY(16px);opacity:0}}
+.orb{position:absolute;border-radius:50%;pointer-events:none}
+.star{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;pointer-events:none}
+.skybg{position:fixed;left:0;right:0;top:0;height:460px;z-index:-1;background:var(--skyg,linear-gradient(180deg,#2c3a6b,#6b5b95 32%,#e08a7a 68%,#f6c99a));transition:background .6s}
+.skybg .deco{position:absolute;left:0;right:0;top:0;height:360px;overflow:hidden}
+.sbar{position:fixed;top:0;left:0;right:0;z-index:9;height:calc(env(safe-area-inset-top) + 46px);padding-top:env(safe-area-inset-top);display:grid;place-items:center;color:var(--ink);font-size:16px;font-weight:600;pointer-events:none;
+  background:color-mix(in srgb,var(--page) 82%,transparent);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);
+  opacity:calc(1 - var(--hfade,1));border-bottom:1px solid var(--line)}
+.sbar span{transform:translateY(calc(var(--hfade,1) * 6px))}
+.sky.mini{min-height:0;padding:calc(env(safe-area-inset-top) + 34px) 24px 62px}
+.sky.mini h1{font-size:clamp(28px,8vw,34px)}
+.sky.mini .in{text-shadow:0 1px 12px rgba(0,0,0,.18)}
+.sky.mini .dt{margin:0 0 4px}
+.sheet{position:relative;margin-top:-36px;min-height:calc(100vh - 120px);background:var(--page);border-radius:28px 28px 0 0;box-shadow:0 -10px 30px rgba(20,10,50,.10);padding:12px 0 0;transition:background .4s}
+</style>
+
+<!-- Layout, cards, rows -->
+<style>
+.wrap{max-width:560px;margin:0 auto;padding:0 18px calc(env(safe-area-inset-bottom) + 100px)}
+.page{padding-top:calc(env(safe-area-inset-top) + 22px)}
+.page h1{font-size:34px;font-weight:700;letter-spacing:-.02em;margin:6px 4px 2px}
+.sub{color:var(--sub);font-size:15px;margin:0 4px 18px}
+.lab{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--sub);margin:18px 6px 8px}
+.lab i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.lab span{margin-left:auto;font-weight:500}
+.sheet .wrap>.lab:first-child{margin-top:12px}
+.card{background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:2px 16px;margin-bottom:6px;transition:background .4s}
+.card.pad{padding:16px}
+.it{display:flex;align-items:center;gap:14px;min-height:64px;padding:10px 0;position:relative}
+.it+.it{border-top:1px solid var(--line)}
+.ck{width:44px;height:44px;margin:-8px -8px -8px -8px;display:grid;place-content:center;flex:none}
+.c{width:28px;height:28px;border-radius:50%;border:2px solid var(--ring);display:grid;place-content:center;transition:background .2s,border-color .2s}
+.c svg{width:14px;height:14px;opacity:0}
+.on .c{background:var(--c);border-color:var(--c)}.on .c svg{opacity:1}
+.c path{stroke-dasharray:14;stroke-dashoffset:0}
+.it .go{flex:1;display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;min-height:44px}
+.it .t{flex:1;display:grid;gap:1px}.it .t b{font-size:17px;font-weight:600}.it .t small{font-size:13px;color:var(--sub)}
+.on .t b{color:var(--faint);text-decoration:line-through;text-decoration-thickness:1.5px}
+.chev{width:9px;height:15px;color:var(--faint);flex:none}
+.badge{width:28px;height:28px;border-radius:50%;display:grid;place-content:center;font-weight:700;font-size:14px;flex:none}
+.prog{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--sub);padding:0 0 14px}
+.bar{flex:1;height:4px;border-radius:2px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;border-radius:2px;background:var(--c);transition:width .5s}
+.note{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;color:var(--c);background:color-mix(in srgb,var(--c) 10%,transparent);border-radius:10px;padding:6px 12px;margin:0 0 12px}
+.note button{font-weight:600;min-height:36px;white-space:nowrap}
+.dev{--c:var(--dev)}.ps{--c:var(--ps)}.bib{--c:var(--bib)}
+.checking .c{background:var(--c);border-color:var(--c);animation:pop .32s ease-out}
+.checking .c svg{opacity:1}.checking .c path{animation:draw .28s .08s ease-out both}
+.checking .t b{color:var(--faint)}
+.leaving{height:0!important;min-height:0!important;padding-block:0!important;opacity:0;overflow:hidden;transition:height .32s ease,padding .32s ease,opacity .22s ease}
+@keyframes pop{0%{transform:scale(.85)}55%{transform:scale(1.18)}100%{transform:scale(1)}}
+@keyframes draw{from{stroke-dashoffset:14}to{stroke-dashoffset:0}}
+</style>
+
+<!-- Module pages -->
+<style>
+.hero{padding:20px;display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center}
+.ring{width:112px;height:112px;position:relative}
 .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
-.ring circle{fill:none;stroke-width:12;stroke-linecap:round}
-.ring .tr{stroke:var(--fill)}.ring .pr{stroke:var(--acc);transition:stroke-dashoffset .6s cubic-bezier(.2,.8,.2,1)}
-.ring b{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-size:28px;font-weight:700;line-height:1}
+.ring circle{fill:none;stroke-width:11;stroke-linecap:round}
+.ring .tr{stroke:var(--line)}.ring .pr{stroke:var(--c);transition:stroke-dashoffset .6s}
+.ring b{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-size:26px;font-weight:700;line-height:1}
 .ring b small{font-size:12px;font-weight:500;color:var(--sub);margin-top:4px}
 .stats{display:grid;gap:10px}
-.stat{display:flex;justify-content:space-between;gap:8px;font-size:15px;border-bottom:.5px solid var(--sep);padding-bottom:9px}
-.stat:last-child{border:0;padding:0}.stat span{color:var(--sub)}.stat strong{font-variant-numeric:tabular-nums;white-space:nowrap}
-.today{padding:20px}
-.tag{display:inline-block;font-size:13px;font-weight:600;color:var(--acc);margin-bottom:6px}
-.psg{font-size:clamp(26px,7vw,32px);font-weight:700;line-height:1.1;letter-spacing:-.015em;text-wrap:balance;margin:0 0 6px}
-.when{color:var(--sub);font-size:15px;margin:0 0 18px}
-.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;border-radius:12px;font-weight:600;font-size:17px;text-decoration:none}
-.btn.pri{background:var(--acc);color:#fff}
-.btn.done{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
-.btn.sec{background:var(--fill);color:var(--acc);margin-top:10px}
-.note{padding:13px 16px;font-size:15px;display:flex;gap:10px;align-items:center;justify-content:space-between}
-.note button{color:var(--acc);font-weight:600;font-size:15px;min-height:44px;white-space:nowrap}
-.mini{display:flex;align-items:center;gap:12px;padding:12px 16px;min-height:56px;border-bottom:.5px solid var(--sep);margin-left:0}
-.mini:last-child{border:0}
-.mini .d{font-size:13px;color:var(--sub);width:56px;flex:none}
-.mini .p{flex:1;font-size:16px}
+.stat{display:flex;justify-content:space-between;gap:8px;font-size:15px;border-bottom:1px solid var(--line);padding-bottom:9px}
+.stat:last-child{border:0;padding:0}.stat span{color:var(--sub);white-space:nowrap}.stat strong{font-variant-numeric:tabular-nums;white-space:nowrap}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
+.wk{display:grid;justify-items:center;gap:5px;font-size:12px;color:var(--sub);min-height:44px}
+.wk i{width:34px;height:34px;border-radius:50%;border:2px solid var(--ring);display:grid;place-content:center;font-style:normal;font-size:14px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;transition:background .2s}
+.wk.on i{background:var(--c);border-color:var(--c);color:#fff}
+.wk.td b{color:var(--c);font-weight:700}
+.wk:disabled{opacity:.3;cursor:default}
+.search{width:100%;min-height:42px;border-radius:12px;border:0;background:var(--fill);color:var(--ink);font-size:16px;font-family:inherit;padding:0 14px;margin:16px 0 4px}
+.sd{display:flex;justify-content:flex-end;margin:4px 4px 0}
+.sd button{color:var(--c);font-size:15px;font-weight:600;min-height:40px;padding:0 4px}
+.row{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:10px 0;min-height:60px;position:relative}
+.row+.row{border-top:1px solid var(--line)}
+.row .t{flex:1;display:grid;gap:1px}.row .t b{font-weight:500;font-size:17px}.row .t small{font-size:13px;color:var(--sub)}
+.row.on .t b{color:var(--faint)}
+.row.cur .t small{color:var(--c);font-weight:600}
+.empty{padding:26px 0;text-align:center;color:var(--sub)}
 </style>
-<section id="v-today" class="view">
-  <h1>Today</h1>
-  <p class="date" id="todayDate"></p>
-  <div class="group hero">
-    <div class="ring"><svg viewBox="0 0 120 120"><circle class="tr" cx="60" cy="60" r="52"/><circle class="pr" id="ringP" cx="60" cy="60" r="52" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg><b><span id="pct">0%</span><small id="ofN">0 of 180</small></b></div>
-    <div class="stats">
-      <div class="stat"><span>Plan day</span><strong id="sDay">–</strong></div>
-      <div class="stat"><span>Streak</span><strong id="sStreak">–</strong></div>
-      <div class="stat"><span>Remaining</span><strong id="sLeft">–</strong></div>
-    </div>
-  </div>
-  <div class="group" id="behind" hidden></div>
-  <div class="group today">
-    <span class="tag" id="tTag"></span>
-    <h2 class="psg" id="tPsg"></h2>
-    <p class="when" id="tWhen"></p>
-    <button class="btn pri" id="tMark"></button>
-    <a class="btn sec" id="tRead" href="#" target="_blank" rel="noopener">Open passage</a>
-  </div>
-  <p class="ghead">Coming up</p>
-  <div class="group" id="upNext"></div>
-</section>
 
-<!-- PLAN -->
+<!-- Settings, sheet, tabs, toast -->
 <style>
-.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--fill);border-radius:9px;padding:2px;margin:0 0 14px}
-.seg button{min-height:36px;border-radius:7px;font-size:14px;font-weight:500}
-.seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.15);font-weight:600}
-.search{width:100%;min-height:40px;border-radius:10px;border:0;background:var(--fill);color:var(--ink);font:16px/1 inherit;font-family:inherit;padding:0 14px;margin:0 0 12px}
-.row{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:10px 16px;min-height:58px;position:relative}
-.row+.row::before{content:"";position:absolute;top:0;left:58px;right:0;border-top:.5px solid var(--sep)}
-.chk{width:26px;height:26px;border-radius:50%;border:2px solid var(--sep);flex:none;display:grid;place-content:center;transition:background .2s,border-color .2s}
-.row.on .chk{background:var(--acc);border-color:var(--acc)}
-.chk svg{width:14px;height:14px;opacity:0}.row.on .chk svg{opacity:1}
-.row .t{flex:1;display:grid;gap:1px}
-.row .t b{font-weight:400;font-size:17px}.row.on .t b{color:var(--sub)}
-.row .t small{font-size:13px;color:var(--sub)}
-.row.cur .t small{color:var(--acc);font-weight:600}
-.empty{padding:28px 16px;text-align:center;color:var(--sub)}
-</style>
-<section id="v-plan" class="view" hidden>
-  <h1>Plan</h1>
-  <p class="date" id="planSub"></p>
-  <input class="search" id="q" type="search" placeholder="Search books or day number" aria-label="Search">
-  <div class="seg" role="group" aria-label="Filter">
-    <button data-f="all" aria-pressed="true">All</button><button data-f="todo" aria-pressed="false">Unread</button><button data-f="done" aria-pressed="false">Read</button>
-  </div>
-  <div id="list"></div>
-</section>
-
-<!-- SETTINGS -->
-<style>
-.set{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 16px;min-height:50px;position:relative}
-.set+.set::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:.5px solid var(--sep)}
+.set{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:6px 0;position:relative}
+.set+.set{border-top:1px solid var(--line)}
 .set input[type=date],.set select{font:inherit;font-size:16px;color:var(--acc);background:var(--fill);border:0;border-radius:8px;padding:6px 10px;min-height:36px}
-.set.red button{color:#ff3b30;width:100%;text-align:left;min-height:44px}
-.set.link button{color:var(--acc);width:100%;text-align:left;min-height:44px}
-.sheet{position:fixed;inset:0;background:rgba(0,0,0,.4);display:grid;place-items:end center;padding:16px;padding-bottom:calc(env(safe-area-inset-bottom) + 16px);z-index:20}
-.sheet[hidden]{display:none}
-.sheet .box{width:100%;max-width:520px;display:grid;gap:8px}
-.sheet .msg{background:var(--card);border-radius:14px;padding:16px;text-align:center;font-size:13px;color:var(--sub)}
-.sheet .msg b{display:block;color:var(--ink);font-size:15px;margin-bottom:4px}
-.sheet button{background:var(--card);border-radius:14px;min-height:56px;font-size:19px}
-.sheet .del{color:#ff3b30}.sheet .can{color:var(--acc);font-weight:600}
-</style>
-<section id="v-settings" class="view" hidden>
-  <h1>Settings</h1>
-  <p class="date">180-Day Bible Reading Plan</p>
-  <p class="ghead">Schedule</p>
-  <div class="group">
-    <label class="set"><span>Start date</span><input type="date" id="start"></label>
-    <label class="set"><span>Today's reading</span><select id="mode"><option value="cal">Follow calendar</option><option value="pace">My own pace</option></select></label>
-    <label class="set"><span>Bible version</span><select id="ver"><option>ESV</option><option>NIV</option><option>KJV</option><option>NKJV</option><option>NLT</option><option>CSB</option><option>NASB</option></select></label>
-  </div>
-  <p class="gfoot">“Follow calendar” shows the day matching your start date. “My own pace” always shows your next unread day.</p>
-  <p class="ghead">Progress</p>
-  <div class="group">
-    <div class="set link"><button id="catchUp">Mark all past days as read</button></div>
-    <div class="set red"><button id="reset">Reset all progress</button></div>
-  </div>
-  <p class="gfoot">Progress is saved on this device.</p>
-</section>
-</div>
-
-<!-- TAB BAR + TOAST -->
-<style>
-.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--bar);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--sep);display:grid;grid-template-columns:repeat(3,1fr);padding:6px 0 calc(env(safe-area-inset-bottom) + 6px);z-index:10}
-.tabs a{display:grid;justify-items:center;gap:2px;font-size:10px;font-weight:500;color:var(--sub);text-decoration:none;min-height:44px;padding-top:2px}
-.tabs a[aria-current=page]{color:var(--acc)}
+.set.btn button{color:var(--acc);width:100%;text-align:left;min-height:44px}
+.set.red button{color:var(--red)}
+.foot{font-size:13px;color:var(--sub);margin:8px 6px 0}
+.fld{display:grid;gap:10px;padding:14px 0}
+.fld label{font-size:13px;color:var(--sub);display:grid;gap:5px}
+.fld input,.fld textarea{font-size:16px;font-family:inherit;color:var(--ink);background:var(--fill);border:0;border-radius:10px;padding:11px 12px;min-height:44px;width:100%}
+.fld textarea{min-height:88px;resize:vertical;word-break:break-all}
+#vText{word-break:normal;min-height:110px;font-family:ui-serif,"New York",Georgia,serif;line-height:1.4}
+.fld .go2{background:var(--acc);color:#fff;border-radius:12px;min-height:46px;font-weight:600}
+.fld .go2.alt{background:var(--fill);color:var(--acc)}
+.fld .err{color:var(--red);font-size:14px;margin:0}
+.sst{display:flex;align-items:center;gap:8px;color:var(--sub);font-size:15px;text-align:right}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--sub);flex:none}
+.dot.ok{background:#30a46c}.dot.err{background:var(--red)}.dot.busy{background:var(--acc)}
+.sheetm{position:fixed;inset:0;background:rgba(0,0,0,.4);display:grid;place-items:end center;padding:16px;padding-bottom:calc(env(safe-area-inset-bottom) + 16px);z-index:20}
+.sheetm[hidden]{display:none}
+.sheetm .box{width:100%;max-width:520px;display:grid;gap:8px}
+.sheetm .msg{background:var(--card);border-radius:14px;padding:16px;text-align:center;font-size:13px;color:var(--sub)}
+.sheetm .msg b{display:block;color:var(--ink);font-size:15px;margin-bottom:4px}
+.sheetm button{background:var(--card);border-radius:14px;min-height:56px;font-size:19px}
+.sheetm .del{color:var(--red)}.sheetm .can{color:var(--acc);font-weight:600}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--tab);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:1px solid var(--line);display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:6px 0 calc(env(safe-area-inset-bottom) + 6px);z-index:10;transition:background .4s}
+.tabs a{display:grid;justify-items:center;gap:2px;font-size:10px;font-weight:500;color:var(--faint);text-decoration:none;min-height:44px;padding-top:2px}
+.tabs a[aria-current=page]{color:var(--acc);font-weight:600}
 .tabs svg{width:26px;height:26px}
-.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 76px);transform:translate(-50%,20px);opacity:0;background:light-dark(#1c1c1e,#3a3a3c);color:#fff;border-radius:22px;padding:10px 10px 10px 18px;display:flex;align-items:center;gap:12px;font-size:15px;transition:.25s;pointer-events:none;z-index:15;white-space:nowrap}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 76px);transform:translate(-50%,20px);opacity:0;background:#26233a;color:#fff;border-radius:22px;padding:10px 10px 10px 18px;display:flex;align-items:center;gap:12px;font-size:15px;transition:.25s;pointer-events:none;z-index:15;white-space:nowrap}
 .toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
-.toast button{color:#64d2ff;font-weight:600;min-height:36px;padding:0 8px}
+.toast button{color:#ffc58a;font-weight:600;min-height:36px;padding:0 8px}
 </style>
-<nav class="tabs" aria-label="Tabs">
-  <a href="#today" data-v="today"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 2v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2V2h-2v2H9V2H7zm-2 7h14v11H5V9zm2 3v3h3v-3H7z"/></svg>Today</a>
-  <a href="#plan" data-v="plan"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 3h7a3 3 0 0 1 1 .2A3 3 0 0 1 13 3h7a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-6.3a1.7 1.7 0 0 0-1.7 1.7h-2A1.7 1.7 0 0 0 8.3 19H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm1 2v12h3.3c.6 0 1.2.1 1.7.4V6a1 1 0 0 0-1-1H5zm9 0a1 1 0 0 0-1 1v11.4c.5-.3 1.1-.4 1.7-.4H19V5h-5z"/></svg>Plan</a>
-  <a href="#settings" data-v="settings"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10.3 2h3.4l.5 2.6c.6.2 1.1.5 1.6.9l2.5-.9 1.7 3-2 1.7a7 7 0 0 1 0 1.8l2 1.7-1.7 3-2.5-.9c-.5.4-1 .7-1.6.9l-.5 2.6h-3.4l-.5-2.6a7 7 0 0 1-1.6-.9l-2.5.9-1.7-3 2-1.7a7 7 0 0 1 0-1.8l-2-1.7 1.7-3 2.5.9c.5-.4 1-.7 1.6-.9L10.3 2zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z" transform="translate(0 1.5)"/></svg>Settings</a>
-</nav>
+
+<div class="skybg"><div class="deco"></div></div>
+<div class="sbar" id="sbar"><span id="sbarT"></span></div>
+<section id="v-today" class="view">
+  <header class="sky" id="sky">
+        <div class="in">
+      <p class="dt" id="tDate"></p>
+      <h1 id="hello">Good morning</h1>
+      <div class="verse" id="verse" hidden><p class="vtx hand" id="vtx"></p><a class="vref" id="vref" target="_blank" rel="noopener"></a></div>
+    </div>
+  </header>
+  <div class="sheet"><div class="wrap" id="todayCards"></div></div>
+</section>
+<!-- module pages inserted here -->
+<section id="v-settings" class="view" hidden>
+  <header class="sky mini"><div class="in"><p class="dt">Abide</p><h1>Settings</h1></div></header>
+  <div class="sheet"><div class="wrap">
+    <p class="lab">General</p>
+    <div class="card"><label class="set"><span>Bible version</span><select id="ver"><option>ESV</option><option>NIV</option><option>KJV</option><option>NKJV</option><option>NLT</option><option>CSB</option><option>NASB</option></select></label></div>
+    <p class="lab">Your verse</p>
+    <div class="card"><div class="fld">
+      <label>Verse text<textarea id="vText" placeholder="Paste a verse here"></textarea></label>
+      <label>Reference<input id="vRef" autocapitalize="words" placeholder="e.g. 1 John 1:8–9"></label>
+      <label>Font<select id="vFont" style="font-size:16px;font-family:inherit;color:var(--acc);background:var(--fill);border:0;border-radius:10px;min-height:44px;padding:0 10px"></select></label>
+      <p class="fprev hand" id="vPrev"></p>
+      <button class="go2" id="vSave">Save verse</button><button class="go2 alt" id="vClear">Clear</button>
+    </div></div>
+    <p class="foot" id="vNote"></p>
+    <div id="modSettings"></div>
+    <p class="lab">Sync across devices</p>
+    <div class="card" id="syncBox"></div>
+    <p class="foot" id="syncFoot"></p>
+    <p class="lab">Data</p>
+    <div class="card"><div class="set btn red"><button id="resetAll">Reset all progress</button></div></div>
+    <p class="foot">Progress is saved on this device, and in your sync database if sync is on.</p>
+  </div></div>
+</section>
+
+<div class="vmodal" id="vmodal" hidden role="dialog" aria-modal="true" aria-label="Verse"><div class="vbox"><button class="x" id="vX" aria-label="Close">×</button><p class="vfull hand" id="vFull"></p><p class="vfr" id="vFr"></p><a class="rd" id="vRd" target="_blank" rel="noopener">Read in ESV</a></div></div>
+<nav class="tabs" id="tabs" aria-label="Tabs"></nav>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="undo">Undo</button></div>
-<div class="sheet" id="sheet" hidden><div class="box"><div class="msg"><b id="shT"></b><span id="shM"></span></div><button class="del" id="shOk"></button><button class="can" id="shNo">Cancel</button></div></div>
+<div class="sheetm" id="sheetm" hidden><div class="box"><div class="msg"><b id="shT"></b><span id="shM"></span></div><button class="del" id="shOk"></button><button class="can" id="shNo">Cancel</button></div></div>
 
 <script>
 {
-const PLAN=["Genesis 1:1-6:8","Genesis 6:9-11:26","Genesis 11:27-19:38","Genesis 20:1-25:11","Genesis 25:12-30:43","Genesis 31:1-36:43","Genesis 37:1-41:57","Genesis 42:1-46:34","Genesis 47:1-50:26","Exodus 1:1-7:7","Exodus 7:8-12:51","Exodus 13:1-18:27","Exodus 19:1-24:18","Exodus 25:1-31:18","Exodus 32:1-34:35","Exodus 35:1-40:38","Leviticus 1:1-6:7","Leviticus 6:8-10:20","Leviticus 11:1-15:33","Leviticus 16:1-22:33","Leviticus 23:1-27:34","Numbers 1:1-5:31","Numbers 6:1-10:36","Numbers 11:1-17:13","Numbers 18:1-24:25","Numbers 25:1-31:54","Numbers 32:1-36:13","Deuteronomy 1:1-4:49","Deuteronomy 5:1-11:32","Deuteronomy 12:1-18:22","Deuteronomy 19:1-26:19","Deuteronomy 27:1-30:20","Deuteronomy 31:1-34:12","Joshua 1:1-6:27","Joshua 7:1-12:24","Joshua 13:1-19:51","Joshua 20:1-24:33","Judges 1:1-5:31","Judges 6:1-10:5","Judges 10:6-16:31","Judges 17:1-21:25","Ruth","1 Samuel 1:1-7:17","1 Samuel 8:1-15:35","1 Samuel 16:1-22:23","1 Samuel 23:1-31:13","2 Samuel 1:1-8:18","2 Samuel 9:1-14:33","2 Samuel 15:1-20:26","2 Samuel 21:1-24:25","1 Kings 1:1-5:18","1 Kings 6:1-11:43","1 Kings 12:1-16:34","1 Kings 17:1-22:53","2 Kings 1:1-7:20","2 Kings 8:1-13:25","2 Kings 14:1-20:21","2 Kings 21:1-25:30","1 Chronicles 1:1-5:26","1 Chronicles 6:1-10:14","1 Chronicles 11:1-18:17","1 Chronicles 19:1-26:32","1 Chronicles 27:1-2 Chronicles 5:14","2 Chronicles 6:1-12:16","2 Chronicles 13:1-20:37","2 Chronicles 21:1-28:27","2 Chronicles 29:1-36:23","Ezra","Nehemiah 1:1-6:19","Nehemiah 7:1-13:31","Esther","Job 1:1-14:22","Job 15:1-28:28","Job 29:1-37:24","Job 38:1-42:17","Psalms 1-12","Psalms 13-24","Psalms 25-36","Psalms 37-48","Psalms 49-60","Psalms 61-72","Psalms 73-82","Psalms 83-94","Psalms 95-106","Psalms 107-118","Psalms 119-130","Psalms 131-140","Psalms 141-150","Proverbs 1:1-9:18","Proverbs 10:1-15:33","Proverbs 16:1-22:16","Proverbs 22:17-26:28","Proverbs 27:1-31:31","Ecclesiastes","Song of Solomon","Isaiah 1:1-6:13","Isaiah 7:1-12:6","Isaiah 13:1-20:6","Isaiah 21:1-27:13","Isaiah 28:1-35:10","Isaiah 36:1-39:8","Isaiah 40:1-48:22","Isaiah 49:1-54:17","Isaiah 55:1-66:24","Jeremiah 1:1-6:30","Jeremiah 7:1-12:17","Jeremiah 13:1-20:18","Jeremiah 21:1-28:17","Jeremiah 29:1-33:26","Jeremiah 34:1-39:18","Jeremiah 40:1-45:5","Jeremiah 46:1-49:39","Jeremiah 50:1-52:34","Lamentations","Ezekiel 1:1-7:27","Ezekiel 8:1-13:23","Ezekiel 14:1-19:14","Ezekiel 20:1-24:27","Ezekiel 25:1-32:32","Ezekiel 33:1-39:29","Ezekiel 40:1-43:11","Ezekiel 43:12-48:35","Daniel 1:1-4:37","Daniel 5:1-7:28","Daniel 8:1-12:13","Hosea","Joel","Amos","Obadiah","Jonah","Micah","Nahum","Habakkuk","Zephaniah","Haggai","Zechariah","Malachi","Matthew 1:1-7:29","Matthew 8:1-13:53","Matthew 13:54-19:2","Matthew 19:3-26:2","Matthew 26:3-28:20","Mark 1:1-6:6","Mark 6:7-10:52","Mark 11:1-16:20","John 1:1-7:52","John 7:53-11:57","John 12:1-17:26","John 18:1-21:25","Luke 1:1-4:30","Luke 4:31-9:50","Luke 9:51-14:35","Luke 15:1-19:44","Luke 19:45-24:53","Acts 1:1-6:15","Acts 7:1-12:25","Acts 13:1-18:22","Acts 18:23-23:35","Acts 24:1-28:31","Romans 1:1-8:39","Romans 9:1-16:27","1 Corinthians 1:1-6:20","1 Corinthians 7:1-16:24","2 Corinthians","Galatians","Ephesians","Philippians","Colossians & Philemon","1 & 2 Thessalonians","1 & 2 Timothy","Titus","Hebrews 1:1-7:28","Hebrews 8:1-13:25","James","1 Peter","2 Peter & Jude","1, 2 & 3 John","Revelation 1:1-8:5","Revelation 8:6-16:21","Revelation 17:1-22:21"];
-const N=PLAN.length,KEY="bible180-v2",DAY=864e5;
-const Q={"Colossians & Philemon":"Colossians; Philemon","1 & 2 Thessalonians":"1 Thessalonians; 2 Thessalonians","1 & 2 Timothy":"1 Timothy; 2 Timothy","2 Peter & Jude":"2 Peter; Jude","1, 2 & 3 John":"1 John; 2 John; 3 John"};
+/* ================= Helpers ================= */
 const $=id=>document.getElementById(id);
+const DAY=864e5;
 const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 const parse=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
 const today=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
+const addDays=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const daysBetween=(a,b)=>Math.round((b-a)/DAY);
 const fmt=(d,o)=>d.toLocaleDateString(undefined,o||{weekday:"short",month:"short",day:"numeric"});
-const START="2026-11-18";
-let S={start:START,done:{},mode:"cal",ver:"ESV"};
-for(let i=1;i<20;i++)S.done[i]=ymd(new Date(parse(START).getTime()+(i-1)*DAY+3600e3*3));
-try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.start)S=Object.assign(S,v)}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-const dateOf=i=>new Date(parse(S.start).getTime()+(i-1)*DAY+3600e3*3);
-const calDay=()=>Math.round((today()-parse(S.start))/DAY)+1;
-const doneCount=()=>Object.keys(S.done).length;
-const nextUnread=()=>{for(let i=1;i<=N;i++)if(!S.done[i])return i;return 0};
-const focusDay=()=>{if(S.mode==="pace")return nextUnread()||N;return Math.min(Math.max(calDay(),1),N)};
-const link=i=>`https://www.biblegateway.com/passage/?search=${encodeURIComponent(Q[PLAN[i-1]]||PLAN[i-1])}&version=${S.ver}`;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const check='<svg viewBox="0 0 14 14"><path d="M2.5 7.5l3 3 6-7" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-function streak(){let c=0,i=S.mode==="pace"?nextUnread()-1:Math.min(calDay(),N);if(S.mode==="pace"&&i<0)i=N;if(S.mode!=="pace"&&!S.done[i])i--;while(i>=1&&S.done[i]){c++;i--}return c}
+const dash=s=>s.replace(/(\d)-(\d)/g,"$1–$2");
+const CHECK='<svg viewBox="0 0 14 14"><path d="M2.5 7.5l3 3 6-7" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const CHEV='<svg class="chev" viewBox="0 0 9 15"><path d="M1.5 1.5l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const gateway=ref=>`https://www.biblegateway.com/passage/?search=${encodeURIComponent(ref)}&version=${S.ver}`;
+/* "Leviticus 23:1-27:34" → "Leviticus 23–27" when the reading covers whole chapters */
+function nice(ref,next,allowBookChange){
+  const m=ref.match(/^(.+?) (\d+):1-(?:(\d+):)?(\d+)$/);if(!m)return dash(ref);
+  const[,book,c1,c2x]=m,c2=c2x||c1;
+  const n=next&&next.match(/^(.+?) (\d+):(\d+)/);
+  const whole=!next?allowBookChange:(n&&((n[1]===book&&+n[2]===+c2+1&&n[3]==="1")||(allowBookChange&&n[1]!==book)));
+  if(!whole)return dash(ref);
+  const b=c1===c2&&book==="Psalms"?"Psalm":book;
+  return c1===c2?`${b} ${c1}`:`${b} ${c1}–${c2}`}
+/* row with tap-to-check circle + tap-to-open passage */
+const rowHtml=({act,data,on,title,sub,href,id})=>`<div class="it${on?" on":""}"${id?` id="${id}"`:""}><button class="ck" data-act="${act}" ${data} aria-pressed="${on}" aria-label="${on?"Mark unread":"Mark read"}: ${esc(title)}"><span class="c">${CHECK}</span></button><a class="go" href="${esc(href)}" target="_blank" rel="noopener"><span class="t"><b>${esc(title)}</b><small>${esc(sub)}</small></span>${CHEV}</a></div>`;
+const RM=matchMedia("(prefers-reduced-motion: reduce)");
+function checkOut(el,done){if(RM.matches){done();return}
+  el.classList.add("checking");el.style.pointerEvents="none";
+  setTimeout(()=>{el.style.height=el.offsetHeight+"px";void el.offsetHeight;el.classList.add("leaving");setTimeout(done,340)},650)}
+function popCheck(el,done){if(RM.matches){done();return}const it=el.closest(".it");if(it){it.classList.add("checking");setTimeout(done,420)}else done()}
 
+const skyHead=(title,sub,subId)=>`<header class="sky mini"><div class="in"><p class="dt"${subId?` id="${subId}"`:""}>${sub}</p><h1>${title}</h1></div></header>`;
+
+/* ================= Modules =================
+   Each practice is a module: {id, tab?, cls, defaults(), todayCard(), mount?(sec), render?(), onShow?(), settings(), bindSettings(), syncSettings(), reset(), actions}
+   A module without `tab` lives only on Today + Settings. Add new practices (e.g. a prayer list) to MODULES. */
+
+/* ---------- Daily Devotional ---------- */
+const DEV0="2026-12-01",DEV=["Isaiah 43:1-13","Isaiah 43:14-28","Isaiah 44:1-20","Isaiah 44:21-45:7","Isaiah 45:8-17","Isaiah 45:18-25","Isaiah 46:1-13","Isaiah 47:1-15","Isaiah 48:1-11","Isaiah 48:12-22","Isaiah 49:1-13","Isaiah 49:14-50:3","Isaiah 50:4-51:8","Isaiah 51:9-16","Isaiah 51:17-52:12","Isaiah 52:13-53:12","Isaiah 54:1-17","Isaiah 55:1-13","Isaiah 56:1-8","Isaiah 56:9-57:13","Isaiah 57:14-21","Isaiah 58:1-14","Isaiah 59:1-21","Isaiah 60:1-22","Isaiah 61:1-11","Isaiah 62:1-12","Isaiah 63:1-14","Isaiah 63:15-64:12","Isaiah 65:1-16","Isaiah 65:17-25","Isaiah 66:1-24","Matthew 1:1-17","Matthew 1:18-25","Matthew 2:1-12","Matthew 2:13-23","Matthew 3:1-12","Matthew 3:13-4:11","Matthew 4:12-25","Matthew 5:1-12","Matthew 5:13-20","Matthew 5:21-32","Matthew 5:33-48","Matthew 6:1-18","Matthew 6:19-34","Matthew 7:1-12","Matthew 7:13-20","Matthew 7:21-29","Matthew 8:1-13","Matthew 8:14-22","Matthew 8:23-34","Matthew 9:1-13","Matthew 9:14-26","Matthew 9:27-38","Matthew 10:1-15","Matthew 10:16-23","Matthew 10:24-33","Matthew 10:34-42","Matthew 11:1-6","Matthew 11:7-19","Matthew 11:20-30","Matthew 12:1-13","Matthew 12:14-21","Matthew 12:22-37","Matthew 12:38-50","Matthew 13:1-17","Matthew 13:18-23","Matthew 13:24-30","Matthew 13:31-43","Matthew 13:44-50","Matthew 13:51-58","Matthew 14:1-12","Matthew 14:13-21","Matthew 14:22-36","Matthew 15:1-20","Matthew 15:21-28","Matthew 15:29-39","Matthew 16:1-12","Matthew 16:13-20","Matthew 16:21-28","Matthew 17:1-13","Matthew 17:14-27","Matthew 18:1-10","Matthew 18:11-20","Matthew 18:21-35","Matthew 19:1-12","Matthew 19:13-22","Matthew 19:23-30","Matthew 20:1-16","Matthew 20:17-28","Matthew 20:29-34","Matthew 21:1-11","Matthew 21:12-22","Matthew 21:23-32","Matthew 21:33-46","Matthew 22:1-14","Matthew 22:15-22","Matthew 22:23-33","Matthew 22:34-46","Matthew 23:1-12","Matthew 23:13-28","Matthew 23:29-39","Matthew 24:1-14","Matthew 24:15-35","Matthew 24:36-51","Matthew 25:1-13","Matthew 25:14-30","Matthew 25:31-46","Matthew 26:1-16","Matthew 26:17-25","Matthew 26:26-35","Matthew 26:36-56","Matthew 26:57-75","Matthew 27:1-10","Matthew 27:11-26","Matthew 27:27-44","Matthew 27:45-56","Matthew 27:57-66","Matthew 28:1-10","Matthew 28:11-20","Psalms 26:1-12","Psalms 27:1-14","Exodus 1:1-22","Exodus 2:1-10","Exodus 2:11-25","Exodus 3:1-12","Exodus 3:13-22","Exodus 4:1-17","Exodus 4:18-31","Exodus 5:1-21","Exodus 5:22-6:13","Exodus 6:14-7:7","Exodus 7:8-25","Exodus 8:1-15","Exodus 8:16-32","Exodus 9:1-12","Exodus 9:13-35","Exodus 10:1-20","Exodus 10:21-29","Exodus 11:1-10","Exodus 12:1-20","Exodus 12:21-36","Exodus 12:37-51","Exodus 13:1-22","Exodus 14:1-14","Exodus 14:15-31","Exodus 15:1-21","Exodus 15:22-16:21","Exodus 16:22-36","Exodus 17:1-16","Exodus 18:1-12","Exodus 18:13-27","Proverbs 1:1-7","Proverbs 1:8-19","Proverbs 1:20-33","Proverbs 2:1-15","Proverbs 2:16-22","Proverbs 3:1-10","Proverbs 3:11-35","Proverbs 4:1-9","Proverbs 4:10-27","Proverbs 5:1-23","Proverbs 6:1-19","Proverbs 6:20-35","Proverbs 7:1-9","Proverbs 7:10-27","Proverbs 8:1-21","Proverbs 8:22-36","Proverbs 9:1-18","Proverbs 10:1-17","Proverbs 10:18-32","Proverbs 11:1-15","Proverbs 11:16-31","Proverbs 12:1-14","Proverbs 12:15-28","Proverbs 13:1-13","Proverbs 13:14-25","Proverbs 14:1-19","Proverbs 14:20-35","Proverbs 15:1-18","Proverbs 15:19-33","Proverbs 16:1-15","Proverbs 16:16-33","Proverbs 17:1-14","Proverbs 17:15-28","Proverbs 18:1-12","Proverbs 18:13-24","Proverbs 19:1-14","Proverbs 19:15-29","Proverbs 20:1-15","Proverbs 20:16-30","Proverbs 21:1-14","Proverbs 21:15-31","Proverbs 22:1-16","Proverbs 22:17-29","Proverbs 23:1-14","Proverbs 23:15-35","Proverbs 24:1-22","Proverbs 24:23-34","Proverbs 25:1-14","Proverbs 25:15-28","Proverbs 26:1-16","Proverbs 26:17-28","Proverbs 27:1-13","Proverbs 27:14-27","Proverbs 28:1-18","Proverbs 28:19-28","Proverbs 29:1-14","Proverbs 29:15-27","Proverbs 30:1-17","Proverbs 30:18-33","Proverbs 31:1-9","Proverbs 31:10-31","1 Peter 1:1-12","1 Peter 1:13-25","1 Peter 2:1-10","1 Peter 2:11-25","1 Peter 3:1-12","1 Peter 3:13-22","1 Peter 4:1-11","1 Peter 4:12-19","1 Peter 5:1-14","Ezekiel 1:1-14","Ezekiel 1:15-28","Ezekiel 2:1-10","Ezekiel 3:1-15","Ezekiel 3:16-27","Ezekiel 4:1-17","Ezekiel 5:1-17","Ezekiel 6:1-14","Ezekiel 7:1-13","Ezekiel 7:14-27","Ezekiel 8:1-18","Ezekiel 9:1-11","Ezekiel 10:1-22","Ezekiel 11:1-13","Ezekiel 11:14-25","Ezekiel 12:1-16","Ezekiel 12:17-28","Ezekiel 13:1-23","Ezekiel 14:1-23","Ezekiel 15:1-16:14","Ezekiel 16:15-34","Ezekiel 16:35-52","Ezekiel 16:53-63","Ezekiel 17:1-10","Ezekiel 17:11-24","Ezekiel 18:1-18","Ezekiel 18:19-32","Ezekiel 19:1-14","Ezekiel 20:1-26","Ezekiel 20:27-39","Ezekiel 20:40-49","Ezekiel 21:1-17","Ezekiel 21:18-32","Ezekiel 22:1-16","Ezekiel 22:17-31","Ezekiel 23:1-21","Ezekiel 23:22-35","Ezekiel 23:36-49","Ezekiel 24:1-14","Ezekiel 24:15-27","Ezekiel 25:1-17","Ezekiel 26:1-21","Ezekiel 27:1-36","Ezekiel 28:1-26","Ezekiel 29:1-21","Ezekiel 30:1-26","Ezekiel 31:1-18","Ezekiel 32:1-16","Ezekiel 32:17-32","Psalms 28:1-9","Psalms 29:1-11","Psalms 30:1-12","Psalms 31:1-24","Colossians 1:1-14","Colossians 1:15-23","Colossians 1:24-2:5","Colossians 2:6-15","Colossians 2:16-23","Colossians 3:1-11","Colossians 3:12-4:1","Colossians 4:2-18","Philemon 1-16","Philemon 17-25","2 Peter 1:1-11","2 Peter 1:12-21","2 Peter 2:1-10","2 Peter 2:10-22","2 Peter 3:1-7","2 Peter 3:8-18","Psalms 32:1-11","Psalms 33:1-22","Psalms 34:1-22","Psalms 35:1-18","Psalms 35:19-28","Exodus 19:1-13","Exodus 19:14-25","Exodus 20:1-17","Exodus 20:18-26","Exodus 21:1-11","Exodus 21:12-36","Exodus 22:1-15","Exodus 22:16-31","Exodus 23:1-19","Exodus 23:20-33","Exodus 24:1-18","Exodus 25:1-22","Exodus 25:23-40","Exodus 26:1-37","Exodus 27:1-21","Exodus 28:1-14","Exodus 28:15-43","Exodus 29:1-18","Exodus 29:19-34","Exodus 29:35-46","Exodus 30:1-16","Exodus 30:17-38","Exodus 31:1-18","Exodus 32:1-14","Exodus 32:15-35","Exodus 33:1-11","Exodus 33:12-23","Exodus 34:1-17","Exodus 34:18-35","Exodus 35:1-19","Exodus 35:20-29","Exodus 35:30-36:7","Exodus 36:8-38","Exodus 37:1-29","Exodus 38:1-20","Exodus 38:21-31","Exodus 39:1-21","Exodus 39:22-43","Exodus 40:1-16","Exodus 40:17-38","Galatians 1:1-10","Galatians 1:11-24","Galatians 2:1-10","Galatians 2:11-21","Galatians 3:1-9","Galatians 3:10-18","Galatians 3:19-29","Galatians 4:1-11","Galatians 4:12-20","Galatians 4:21-31","Galatians 5:1-15","Galatians 5:16-26","Galatians 6:1-10","Galatians 6:11-18","Habakkuk 1:1-11","Habakkuk 1:12-2:1","Habakkuk 2:2-11","Habakkuk 2:12-20","Habakkuk 3:1-19","Psalms 36:1-12","Psalms 37:1-22","Psalms 37:23-40","Psalms 38:1-22","Psalms 39:1-13","Psalms 40:1-17","Psalms 41:1-13","Psalms 42:1-11","Psalms 43:1-5","Psalms 44:1-26","Psalms 45:1-17","Ezekiel 33:1-20","Ezekiel 33:21-33","Ezekiel 34:1-16","Ezekiel 34:17-31","Ezekiel 35:1-15","Ezekiel 36:1-15","Ezekiel 36:16-38","Ezekiel 37:1-14","Ezekiel 37:15-28","Ezekiel 38:1-23","Ezekiel 39:1-29","Ezekiel 40:1-42:20","Ezekiel 43:1-27","Ezekiel 44:1-31","Ezekiel 45:1-17","Ezekiel 45:18-46:24","Ezekiel 47:1-12","Ezekiel 47:13-48:35","John 1:1-18","Luke 1:26-38","Isaiah 9:1-7","Ephesians 2:11-18","Philippians 2:5-11","Hebrews 2:10-3:1","Luke 2:8-20","Joel 1:1-12","Joel 1:13-20","Joel 2:1-17","Joel 2:18-32","Joel 3:1-8","Joel 3:9-21"];
+const devotional={
+  id:"dev",tab:"Devotional",cls:"dev",title:"Daily Devotional",
+  icon:'<svg viewBox="8 -2 84 84" fill="currentColor"><g transform="translate(-451,-233)"><path d="M478.921,293.101C478.921,294.205 478.024,295.101 476.921,295.101C475.817,295.101 474.921,294.205 474.921,293.101C474.921,278.558 486.728,266.751 501.271,266.751C515.814,266.751 527.621,278.558 527.621,293.101C527.621,294.205 526.724,295.101 525.621,295.101C524.517,295.101 523.621,294.205 523.621,293.101C523.621,280.766 513.606,270.751 501.271,270.751C488.935,270.751 478.921,280.766 478.921,293.101ZM503.271,259.865C503.271,260.969 502.374,261.865 501.271,261.865C500.167,261.865 499.271,260.969 499.271,259.865L499.271,249.7C499.271,248.596 500.167,247.7 501.271,247.7C502.374,247.7 503.271,248.596 503.271,249.7L503.271,259.865ZM534.507,295.101C533.403,295.101 532.507,294.205 532.507,293.101C532.507,291.997 533.403,291.101 534.507,291.101L544.672,291.101C545.776,291.101 546.672,291.997 546.672,293.101C546.672,294.205 545.776,295.101 544.672,295.101L534.507,295.101ZM468.035,291.101C469.138,291.101 470.035,291.997 470.035,293.101C470.035,294.205 469.138,295.101 468.035,295.101L457.869,295.101C456.766,295.101 455.869,294.205 455.869,293.101C455.869,291.997 456.766,291.101 457.869,291.101L468.035,291.101ZM526.186,271.014C525.406,271.794 524.138,271.794 523.358,271.014C522.577,270.233 522.577,268.966 523.358,268.185L530.546,260.997C531.326,260.217 532.593,260.217 533.374,260.997C534.155,261.778 534.155,263.045 533.374,263.826L526.186,271.014ZM479.183,268.185C479.964,268.966 479.964,270.233 479.183,271.014C478.403,271.794 477.135,271.794 476.355,271.014L469.167,263.826C468.387,263.045 468.387,261.778 469.167,260.997C469.948,260.217 471.215,260.217 471.996,260.997L479.183,268.185ZM474.175,309.669C473.071,309.669 472.175,308.773 472.175,307.669C472.175,306.565 473.071,305.669 474.175,305.669L528.366,305.669C529.47,305.669 530.366,306.565 530.366,307.669C530.366,308.773 529.47,309.669 528.366,309.669L474.175,309.669ZM545.253,298.089C546.357,298.089 547.253,298.985 547.253,300.089C547.253,301.193 546.357,302.089 545.253,302.089L514.818,302.089C514.373,302.089 513.94,301.94 513.589,301.667L501.271,292.07L488.952,301.667C488.601,301.94 488.168,302.089 487.723,302.089L457.288,302.089C456.184,302.089 455.288,301.193 455.288,300.089C455.288,298.985 456.184,298.089 457.288,298.089L487.036,298.089L500.041,287.957C500.764,287.394 501.777,287.394 502.5,287.957L515.505,298.089L545.253,298.089Z"/></g></svg>',
+  defaults:()=>({dev:{},utmEd:"modern-classic"}),
+  date:i=>ymd(addDays(parse(DEV0),i)),
+  idx:ds=>daysBetween(parse(DEV0),parse(ds)),
+  ref(ds){const i=this.idx(ds);return i>=0&&i<DEV.length?DEV[i]:null},
+  title(ds){const i=this.idx(ds);return nice(DEV[i],DEV[i+1],false)},
+  isDone:ds=>!!(S.dev&&S.dev[ds]),
+  links(){return [["My Utmost for His Highest","Oswald Chambers",`https://utmost.org/${S.utmEd||"modern-classic"}/today/`,"#f6ebe3","#8e5b3a","U"],
+    ["Turning Point","David Jeremiah","https://www.davidjeremiah.org/magazine/daily-devotional","#e5eff5","#2f6f8f","T"]]},
+  linkRows(){return this.links().map(([n,s,u,bg,fg,l])=>`<div class="it"><span class="badge" style="background:${bg};color:${fg}">${l}</span><a class="go" href="${esc(u)}" target="_blank" rel="noopener"><span class="t"><b>${esc(n)}</b><small>${esc(s)}</small></span>${CHEV}</a></div>`).join("")},
+  todayCard(){const td=ymd(today()),ref=this.ref(td);
+    const first=ref?rowHtml({act:"dev.toggle",data:`data-d="${td}"`,on:this.isDone(td),title:this.title(td),sub:"Today's Scripture",href:gateway(ref)}):"";
+    return `<p class="lab dev"><i></i>Daily Devotional</p><div class="card dev">${first}${this.linkRows()}</div>`},
+  st:{showDone:false,q:""},
+  mount(sec){sec.innerHTML=`${skyHead("Devotional","Daily Schedule")}<div class="sheet"><div class="wrap dev">
+    <p class="lab"><i></i>This week</p><div class="card pad"><div class="week" id="dWeek"></div></div>
+    <p class="lab"><i></i>More for today</p><div class="card" id="dLinks"></div>
+    <input class="search" id="dQ" type="search" placeholder="Search books or dates" aria-label="Search devotional">
+    <div class="sd"><button id="dSD"></button></div><div id="dList"></div></div></div>`;
+    $("dQ").oninput=e=>{this.st.q=e.target.value.trim().toLowerCase();this.render()};
+    $("dSD").onclick=()=>{this.st.showDone=!this.st.showDone;this.render()}},
+  render(){const td=ymd(today()),{showDone,q}=this.st,n=Object.keys(S.dev||{}).length;
+    let w="";for(let k=6;k>=0;k--){const d=addDays(today(),-k),ds=ymd(d),has=!!this.ref(ds),on=this.isDone(ds);
+      w+=`<button class="wk${on?" on":""}${k===0?" td":""}" data-act="dev.toggle" data-d="${ds}" ${has?"":"disabled"} aria-label="${esc(fmt(d,{weekday:"long",month:"short",day:"numeric"}))}${on?", read":""}"><b>${esc(d.toLocaleDateString(undefined,{weekday:"narrow"}))}</b><i>${d.getDate()}</i></button>`}
+    $("dWeek").innerHTML=w;$("dLinks").innerHTML=this.linkRows();
+    $("dSD").textContent=showDone?"Hide completed":`Show completed (${n})`;$("dSD").hidden=!n;
+    const groups={};
+    DEV.forEach((ref,i)=>{const ds=this.date(i),d=this.isDone(ds),dt=parse(ds);if(d&&!showDone)return;
+      const ti=nice(ref,DEV[i+1],false),lbl=fmt(dt);if(q&&!(ref.toLowerCase().includes(q)||ti.toLowerCase().includes(q)||lbl.toLowerCase().includes(q)))return;
+      const m=dt.toLocaleDateString(undefined,{month:"long",year:"numeric"});
+      (groups[m]=groups[m]||[]).push(`<button class="row${d?" on":""}${ds===td?" cur":""}" data-act="dev.toggle" data-d="${ds}" id="dv${ds}" aria-pressed="${d}"><span class="c">${CHECK}</span><span class="t"><b>${esc(ti)}</b><small>${ds===td?"Today · ":""}${esc(lbl)}</small></span></button>`)});
+    let h="";for(const m in groups)h+=`<p class="lab"><i></i>${esc(m)}</p><div class="card">${groups[m].join("")}</div>`;
+    $("dList").innerHTML=h||`<div class="card"><div class="empty">${q?"Nothing matches.":"All caught up."}</div></div>`},
+  onShow(){if(!this.st.q){const el=$("dv"+ymd(today()));if(el)el.scrollIntoView({block:"center"})}},
+  settings:()=>`<p class="lab dev"><i></i>Daily Devotional</p><div class="card"><label class="set"><span>Utmost edition</span><select id="utmEd"><option value="modern-classic">Modern Classic</option><option value="classic">Classic</option><option value="updated">Updated</option></select></label></div>`,
+  bindSettings(){$("utmEd").onchange=e=>{S.utmEd=e.target.value;save();renderAll()}},
+  syncSettings(){$("utmEd").value=S.utmEd||"modern-classic"},
+  reset(){S.dev={}},
+  actions:{toggle(el){const ds=el.dataset.d;S.dev=S.dev||{};const was=!!S.dev[ds];
+    const go=()=>{S.dev=S.dev||{};if(was)delete S.dev[ds];else S.dev[ds]=ymd(today());save();renderAll();
+      const l=fmt(parse(ds),{month:"short",day:"numeric"});
+      toast(was?`${l} devotional marked unread`:`${l} devotional read`,()=>{S.dev=S.dev||{};if(was)S.dev[ds]=ymd(today());else delete S.dev[ds]})};
+    if(!was&&el.classList.contains("row")&&!devotional.st.showDone)checkOut(el,go);else if(!was&&el.classList.contains("ck"))popCheck(el,go);else go()}}
+};
+
+/* ---------- Daily Psalm (one a day; Psalm 119 on every 31st) ---------- */
+const PS_SEQ=Array.from({length:150},(_,i)=>i+1).filter(p=>p!==119);
+const psalm={
+  id:"ps",cls:"ps",title:"Daily Psalm",
+  defaults:()=>({psalm:{},psStart:"2026-08-02"}),
+  of(ds){const d=parse(ds);if(d.getDate()===31)return 119;
+    const s=parse(S.psStart||"2026-08-02");let n=0;
+    if(d>=s){for(let x=s;x<d;x=addDays(x,1))if(x.getDate()!==31)n++}
+    else{for(let x=d;x<s;x=addDays(x,1))if(x.getDate()!==31)n--}
+    return PS_SEQ[((n%149)+149)%149]},
+  isDone:ds=>!!(S.psalm&&S.psalm[ds]),
+  todayCard(){const td=ymd(today()),p=this.of(td),d=parse(td);
+    return `<p class="lab ps"><i></i>Daily Psalm</p><div class="card ps">${rowHtml({act:"ps.toggle",data:`data-d="${td}"`,on:this.isDone(td),title:`Psalm ${p}`,sub:p===119&&d.getDate()===31?"Psalm 119 · the 31st":"Today's psalm",href:gateway("Psalm "+p)})}</div>`},
+  settings(){return `<p class="lab ps"><i></i>Daily Psalm</p><div class="card"><label class="set"><span>Psalm 1 started on</span><input type="date" id="psStart"></label></div><p class="foot" id="psNote"></p>`},
+  bindSettings(){$("psStart").onchange=e=>{if(e.target.value){S.psStart=e.target.value;save();renderAll()}}},
+  syncSettings(){$("psStart").value=S.psStart;const td=ymd(today());$("psNote").textContent=`Today is Psalm ${this.of(td)}. One psalm a day in order, skipping 119, which is read on every 31st.`},
+  reset(){S.psalm={}},
+  actions:{toggle(el){const ds=el.dataset.d;S.psalm=S.psalm||{};const was=!!S.psalm[ds];
+    const go=()=>{S.psalm=S.psalm||{};if(was)delete S.psalm[ds];else S.psalm[ds]=ymd(today());save();renderAll();
+      toast(was?`Psalm ${psalm.of(ds)} marked unread`:`Psalm ${psalm.of(ds)} read`,()=>{S.psalm=S.psalm||{};if(was)S.psalm[ds]=ymd(today());else delete S.psalm[ds]})};
+    if(!was)popCheck(el,go);else go()}}
+};
+
+/* ---------- Bible Reading (180 days) ---------- */
+const PLAN=["Genesis 1:1-6:8","Genesis 6:9-11:26","Genesis 11:27-19:38","Genesis 20:1-25:11","Genesis 25:12-30:43","Genesis 31:1-36:43","Genesis 37:1-41:57","Genesis 42:1-46:34","Genesis 47:1-50:26","Exodus 1:1-7:7","Exodus 7:8-12:51","Exodus 13:1-18:27","Exodus 19:1-24:18","Exodus 25:1-31:18","Exodus 32:1-34:35","Exodus 35:1-40:38","Leviticus 1:1-6:7","Leviticus 6:8-10:20","Leviticus 11:1-15:33","Leviticus 16:1-22:33","Leviticus 23:1-27:34","Numbers 1:1-5:31","Numbers 6:1-10:36","Numbers 11:1-17:13","Numbers 18:1-24:25","Numbers 25:1-31:54","Numbers 32:1-36:13","Deuteronomy 1:1-4:49","Deuteronomy 5:1-11:32","Deuteronomy 12:1-18:22","Deuteronomy 19:1-26:19","Deuteronomy 27:1-30:20","Deuteronomy 31:1-34:12","Joshua 1:1-6:27","Joshua 7:1-12:24","Joshua 13:1-19:51","Joshua 20:1-24:33","Judges 1:1-5:31","Judges 6:1-10:5","Judges 10:6-16:31","Judges 17:1-21:25","Ruth","1 Samuel 1:1-7:17","1 Samuel 8:1-15:35","1 Samuel 16:1-22:23","1 Samuel 23:1-31:13","2 Samuel 1:1-8:18","2 Samuel 9:1-14:33","2 Samuel 15:1-20:26","2 Samuel 21:1-24:25","1 Kings 1:1-5:18","1 Kings 6:1-11:43","1 Kings 12:1-16:34","1 Kings 17:1-22:53","2 Kings 1:1-7:20","2 Kings 8:1-13:25","2 Kings 14:1-20:21","2 Kings 21:1-25:30","1 Chronicles 1:1-5:26","1 Chronicles 6:1-10:14","1 Chronicles 11:1-18:17","1 Chronicles 19:1-26:32","1 Chronicles 27:1-2 Chronicles 5:14","2 Chronicles 6:1-12:16","2 Chronicles 13:1-20:37","2 Chronicles 21:1-28:27","2 Chronicles 29:1-36:23","Ezra","Nehemiah 1:1-6:19","Nehemiah 7:1-13:31","Esther","Job 1:1-14:22","Job 15:1-28:28","Job 29:1-37:24","Job 38:1-42:17","Psalms 1-12","Psalms 13-24","Psalms 25-36","Psalms 37-48","Psalms 49-60","Psalms 61-72","Psalms 73-82","Psalms 83-94","Psalms 95-106","Psalms 107-118","Psalms 119-130","Psalms 131-140","Psalms 141-150","Proverbs 1:1-9:18","Proverbs 10:1-15:33","Proverbs 16:1-22:16","Proverbs 22:17-26:28","Proverbs 27:1-31:31","Ecclesiastes","Song of Solomon","Isaiah 1:1-6:13","Isaiah 7:1-12:6","Isaiah 13:1-20:6","Isaiah 21:1-27:13","Isaiah 28:1-35:10","Isaiah 36:1-39:8","Isaiah 40:1-48:22","Isaiah 49:1-54:17","Isaiah 55:1-66:24","Jeremiah 1:1-6:30","Jeremiah 7:1-12:17","Jeremiah 13:1-20:18","Jeremiah 21:1-28:17","Jeremiah 29:1-33:26","Jeremiah 34:1-39:18","Jeremiah 40:1-45:5","Jeremiah 46:1-49:39","Jeremiah 50:1-52:34","Lamentations","Ezekiel 1:1-7:27","Ezekiel 8:1-13:23","Ezekiel 14:1-19:14","Ezekiel 20:1-24:27","Ezekiel 25:1-32:32","Ezekiel 33:1-39:29","Ezekiel 40:1-43:11","Ezekiel 43:12-48:35","Daniel 1:1-4:37","Daniel 5:1-7:28","Daniel 8:1-12:13","Hosea","Joel","Amos","Obadiah","Jonah","Micah","Nahum","Habakkuk","Zephaniah","Haggai","Zechariah","Malachi","Matthew 1:1-7:29","Matthew 8:1-13:53","Matthew 13:54-19:2","Matthew 19:3-26:2","Matthew 26:3-28:20","Mark 1:1-6:6","Mark 6:7-10:52","Mark 11:1-16:20","John 1:1-7:52","John 7:53-11:57","John 12:1-17:26","John 18:1-21:25","Luke 1:1-4:30","Luke 4:31-9:50","Luke 9:51-14:35","Luke 15:1-19:44","Luke 19:45-24:53","Acts 1:1-6:15","Acts 7:1-12:25","Acts 13:1-18:22","Acts 18:23-23:35","Acts 24:1-28:31","Romans 1:1-8:39","Romans 9:1-16:27","1 Corinthians 1:1-6:20","1 Corinthians 7:1-16:24","2 Corinthians","Galatians","Ephesians","Philippians","Colossians & Philemon","1 & 2 Thessalonians","1 & 2 Timothy","Titus","Hebrews 1:1-7:28","Hebrews 8:1-13:25","James","1 Peter","2 Peter & Jude","1, 2 & 3 John","Revelation 1:1-8:5","Revelation 8:6-16:21","Revelation 17:1-22:21"];
+const PQ={"Colossians & Philemon":"Colossians; Philemon","1 & 2 Thessalonians":"1 Thessalonians; 2 Thessalonians","1 & 2 Timothy":"1 Timothy; 2 Timothy","2 Peter & Jude":"2 Peter; Jude","1, 2 & 3 John":"1 John; 2 John; 3 John"};
+const BSTART="2026-11-18",N=PLAN.length;
+const bible={
+  id:"bible",tab:"Bible",cls:"bib",title:"Bible in 180 Days",
+  icon:'<svg viewBox="0 0 100 100" fill="currentColor"><path d="m91 38h-4.0508c-0.35938-2.8086-2.8906-5-5.9492-5h-7.75c-5.7305 0-11.289 1.3281-16.25 3.8516v-9.8516h11c2.2109 0 4-1.7891 4-4v-6c0-2.2109-1.7891-4-4-4h-11v-6c0-2.2109-1.7891-4-4-4h-6c-2.2109 0-4 1.7891-4 4v6h-11c-2.2109 0-4 1.7891-4 4v6c0 2.2109 1.7891 4 4 4h11v9.8516c-4.9688-2.5195-10.531-3.8516-16.25-3.8516h-7.75c-3.0586 0-5.5898 2.1914-5.9492 5h-4.0508c-3.3086 0-6 2.6914-6 6v47c0 3.3086 2.6914 6 6 6h82c3.3086 0 6-2.6914 6-6v-47c0-3.3086-2.6914-6-6-6zm-10-1c1.1016 0 2 0.76172 2 1.6914v43.391c0 0.92969-0.89844 1.6914-2 1.6914h-7.75c-7.8203 0-15.238 2.4297-21.25 6.9219v-23.691h1c2.2109 0 4-1.7891 4-4v-21.59c4.8516-2.8789 10.449-4.4102 16.25-4.4102h7.75zm-49-14v-6h13c1.1016 0 2-0.89844 2-2v-8h6v8c0 1.1016 0.89844 2 2 2h13v6h-13c-1.1016 0-2 0.89844-2 2v38h-6v-38c0-1.1016-0.89844-2-2-2zm-15 15.691c0-0.92969 0.89844-1.6914 2-1.6914h7.75c5.7891 0 11.379 1.5312 16.25 4.4102v21.59c0 2.2109 1.7891 4 4 4h1v23.691c-6.0117-4.4805-13.43-6.9219-21.25-6.9219h-7.75c-1.1016 0-2-0.76172-2-1.6914v-43.391zm-10 52.309v-47c0-1.1016 0.89844-2 2-2h4v40.078c0 3.1406 2.6914 5.6914 6 5.6914h7.75c6.3008 0 12.48 1.8711 17.559 5.2305h-35.309c-1.1016 0-2-0.89844-2-2zm86 0c0 1.1016-0.89844 2-2 2h-35.309c5.0781-3.3594 11.262-5.2305 17.559-5.2305h7.75c3.3086 0 6-2.5508 6-5.6914v-40.078h4c1.1016 0 2 0.89844 2 2z"/></svg>',
+  defaults(){const done={};for(let i=1;i<20;i++)done[i]=ymd(addDays(parse(BSTART),i-1));return {start:BSTART,done,mode:"cal"}},
+  name:i=>nice(PLAN[i-1],PLAN[i],true),
+  dateOf:i=>addDays(parse(S.start),i-1),
+  calDay:()=>daysBetween(parse(S.start),today())+1,
+  count:()=>Object.keys(S.done).length,
+  nextUnread(){for(let i=1;i<=N;i++)if(!S.done[i])return i;return 0},
+  focus(){if(S.mode==="pace")return this.nextUnread()||N;return Math.min(Math.max(this.calDay(),1),N)},
+  link:i=>gateway(PQ[PLAN[i-1]]||PLAN[i-1]),
+  missed(){const m=[];if(S.mode==="cal")for(let k=1;k<Math.min(this.calDay(),N+1);k++)if(!S.done[k])m.push(k);return m},
+  todayCard(){const i=this.focus(),n=this.count(),miss=this.missed(),cd=this.calDay();
+    const sub=n===N?"Plan complete":(S.mode==="cal"&&cd<1)?`Starts ${fmt(this.dateOf(1))}`:`Day ${i} of ${N}`;
+    return `<p class="lab bib"><i></i>Bible in 180 Days</p><div class="card bib">
+      ${rowHtml({act:"bible.toggle",data:`data-i="${i}"`,on:!!S.done[i],title:this.name(i),sub,href:this.link(i)})}
+      ${miss.length?`<div class="note"><span>Day ${miss[0]}${miss.length>1?` and ${miss.length-1} more`:""} still open</span><button data-act="bible.missed">Show</button></div>`:""}
+      <div class="prog"><div class="bar"><i style="width:${(n/N*100).toFixed(1)}%"></i></div><span>Genesis → Revelation</span></div></div>`},
+  st:{showDone:false,q:""},
+  mount(sec){sec.innerHTML=`${skyHead("Bible Reading","","bSub")}<div class="sheet"><div class="wrap bib">
+    <p class="lab"><i></i>Your progress</p><div class="card hero"><div class="ring"><svg viewBox="0 0 120 120"><circle class="tr" cx="60" cy="60" r="52"/><circle class="pr" id="bRing" cx="60" cy="60" r="52" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg><b><span id="bPct">0%</span><small id="bOf"></small></b></div>
+    <div class="stats"><div class="stat"><span>Plan day</span><strong id="bDay"></strong></div><div class="stat"><span>Behind</span><strong id="bBehind"></strong></div><div class="stat"><span>Remaining</span><strong id="bLeft"></strong></div><div class="stat"><span>Ends</span><strong id="bEnd"></strong></div></div></div>
+    <input class="search" id="bQ" type="search" placeholder="Search books or day number" aria-label="Search plan">
+    <div class="sd"><button id="bSD"></button></div><div id="bList"></div></div></div>`;
+    $("bQ").oninput=e=>{this.st.q=e.target.value.trim().toLowerCase();this.render()};
+    $("bSD").onclick=()=>{this.st.showDone=!this.st.showDone;this.render()}},
+  render(){const n=this.count(),cd=this.calDay(),cur=this.focus(),{showDone,q}=this.st;
+    $("bSub").textContent=`Bible in 180 Days · started ${fmt(parse(S.start),{month:"short",day:"numeric"})}`;
+    $("bRing").style.strokeDashoffset=326.7*(1-n/N);$("bPct").textContent=Math.round(n/N*100)+"%";$("bOf").textContent=`${n} of ${N}`;
+    $("bDay").textContent=cd<1?`Starts in ${1-cd}d`:cd>N?"Finished":`${cd} of ${N}`;$("bLeft").textContent=(N-n)+(N-n===1?" day":" days");
+    let beh=0;for(let k=1;k<Math.min(cd,N+1);k++)if(!S.done[k])beh++;
+    const bb=$("bBehind");bb.textContent=n===N?"Done":beh?`${beh} ${beh===1?"day":"days"}`:"On track";bb.style.color=beh?"var(--c)":"";
+    $("bEnd").textContent=fmt(this.dateOf(N),{month:"short",day:"numeric",year:"numeric"});
+    $("bSD").textContent=showDone?"Hide completed":`Show completed (${n})`;$("bSD").hidden=!n;
+    let h="";
+    for(const[name,a,z]of[["Old Testament",1,137],["New Testament",138,180]]){const rows=[];
+      for(let i=a;i<=z;i++){const d=!!S.done[i];if(d&&!showDone)continue;
+        const ti=this.name(i);if(q&&!(PLAN[i-1].toLowerCase().includes(q)||ti.toLowerCase().includes(q)||String(i)===q))continue;
+        rows.push(`<button class="row${d?" on":""}${i===cur?" cur":""}" data-act="bible.toggle" data-i="${i}" id="bd${i}" aria-pressed="${d}"><span class="c">${CHECK}</span><span class="t"><b>${esc(ti)}</b><small>Day ${i} · ${i===cur?"Today · ":""}${esc(fmt(this.dateOf(i)))}</small></span></button>`)}
+      if(rows.length)h+=`<p class="lab"><i></i>${name}</p><div class="card">${rows.join("")}</div>`}
+    $("bList").innerHTML=h||`<div class="card"><div class="empty">${q?"Nothing matches.":"All caught up."}</div></div>`},
+  onShow(){if(!this.st.q){const el=$("bd"+this.focus());if(el)el.scrollIntoView({block:"center"})}},
+  settings:()=>`<p class="lab bib"><i></i>Bible in 180 Days</p><div class="card">
+    <label class="set"><span>Start date</span><input type="date" id="bStart"></label>
+    <label class="set"><span>Today's reading</span><select id="bMode"><option value="cal">Follow calendar</option><option value="pace">My own pace</option></select></label>
+    <div class="set btn"><button id="bCatch">Mark all past days as read</button></div></div>
+    <p class="foot">“Follow calendar” shows the day matching your start date. “My own pace” always shows your next unread day.</p>`,
+  bindSettings(){
+    $("bStart").onchange=e=>{if(e.target.value){S.start=e.target.value;save();renderAll()}};
+    $("bMode").onchange=e=>{S.mode=e.target.value;save();renderAll()};
+    $("bCatch").onclick=()=>{const cd=Math.min(this.calDay()-1,N);if(cd<1){toast("No past days yet");return}
+      ask(`Mark days 1–${cd} as read?`,"Use this if you've already been following the plan.","Mark as Read",()=>{const old={...S.done};for(let i=1;i<=cd;i++)if(!S.done[i])S.done[i]=ymd(today());save();renderAll();toast(`Days 1–${cd} marked read`,()=>{S.done=old})})}},
+  syncSettings(){$("bStart").value=S.start;$("bMode").value=S.mode},
+  reset(){S.done={}},
+  actions:{
+    toggle(el){const i=+el.dataset.i,was=!!S.done[i];
+      const go=()=>{if(was)delete S.done[i];else S.done[i]=ymd(today());save();renderAll();
+        toast(was?`Day ${i} marked unread`:`Day ${i} read`,()=>{if(was)S.done[i]=ymd(today());else delete S.done[i]})};
+      if(!was&&el.classList.contains("row")&&!bible.st.showDone)checkOut(el,go);else if(!was&&el.classList.contains("ck"))popCheck(el,go);else go()},
+    missed(){bible.st.showDone=false;bible.st.q="";$("bQ").value="";if(location.hash==="#bible")route();else location.hash="bible"}}
+};
+
+const MODULES=[psalm,devotional,bible];   // order on Today. Future: add a prayer-list module here.
+const MOD=Object.fromEntries(MODULES.map(m=>[m.id,m]));
+
+/* ================= State ================= */
+const KEY="bible180-v2",SKEY="bible180-sync";
+const fresh=()=>Object.assign({ver:"ESV",updated:0,verse:{text:"",ref:""},vFont:"Lora"},...MODULES.map(m=>m.defaults()));
+let S=fresh();
+try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&typeof v==="object")S=Object.assign(fresh(),v)}catch(e){}
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{S.updated=Date.now();store();queuePush()};
+
+/* ================= Time of day ================= */
+const PERIODS={
+ morning:{hi:"Good morning",sky:"linear-gradient(180deg,#2c3a6b 0%,#6b5b95 32%,#e08a7a 68%,#f6c99a 100%)",orb:"left:calc(50% - 100px);bottom:-60px;width:200px;height:200px;background:radial-gradient(circle,#fff6dc 0%,#ffd9a0 45%,rgba(255,200,140,0) 70%)",theme:"#2c3a6b"},
+ afternoon:{hi:"Good afternoon",sky:"linear-gradient(180deg,#1f68b8 0%,#3a8ad6 40%,#6fb3e6 75%,#a8d4f2 100%)",orb:"right:-40px;top:calc(env(safe-area-inset-top) - 30px);width:130px;height:130px;background:radial-gradient(circle,#fff 0%,#fff7d6 30%,rgba(255,250,220,0) 70%)",theme:"#2f7fd0"},
+ evening:{hi:"Good evening",sky:"linear-gradient(180deg,#2a1f4f 0%,#7a2f6b 30%,#d4516a 58%,#f2884a 80%,#fbc56a 100%)",orb:"left:20px;bottom:-50px;width:220px;height:220px;background:radial-gradient(circle,#ffe2a8 0%,#ff9e5e 35%,rgba(255,120,80,0) 70%)",theme:"#2a1f4f"},
+ night:{hi:"Good evening",sky:"linear-gradient(180deg,#05081c 0%,#0e1538 45%,#1b2552 85%,#26305f 100%)",orb:"right:30px;top:calc(env(safe-area-inset-top) + 24px);width:52px;height:52px;background:radial-gradient(circle at 40% 40%,#fdfbf2 0%,#e8e6da 60%,rgba(230,230,220,0) 72%)",theme:"#05081c",dark:1}};
+let period="";
+function periodNow(){const h=new Date().getHours();return h>=5&&h<12?"morning":h>=12&&h<17?"afternoon":h>=17&&h<21?"evening":"night"}
+function applyTime(){const forced=new URLSearchParams(location.search).get("time");const p=PERIODS[forced]?forced:periodNow();if(p===period)return;period=p;const P=PERIODS[p],r=document.documentElement;
+  r.classList.remove("p-morning","p-afternoon","p-evening","p-night");r.classList.add("p-"+p);r.classList.toggle("night",!!P.dark);
+  r.style.setProperty("--skyg",P.sky);$("hello").textContent=P.hi;
+  document.querySelector('meta[name=theme-color]').content=P.theme;r.style.setProperty('--sbarc',P.theme);
+  let d=`<div class="orb" style="${P.orb}"></div>`;
+  if(P.dark){let s="";for(let i=0;i<46;i++)s+=`<i class="star" style="left:${(i*97)%100}%;top:${(i*53)%240+12}px;opacity:${.3+((i*7)%10)/14}"></i>`;d=s+d}
+  document.querySelectorAll(".deco").forEach(x=>x.innerHTML=d)}
+
+/* ================= Toast + confirm sheet ================= */
 let lastUndo=null,tTimer;
 function toast(msg,undo){$("toastMsg").textContent=msg;lastUndo=undo;$("undo").hidden=!undo;$("toast").classList.add("show");clearTimeout(tTimer);tTimer=setTimeout(()=>$("toast").classList.remove("show"),3500)}
-$("undo").onclick=()=>{if(lastUndo){lastUndo();lastUndo=null;save();render()}$("toast").classList.remove("show")};
-function toggle(i){const was=!!S.done[i];if(was)delete S.done[i];else S.done[i]=ymd(today());save();render();
-  toast(was?`Day ${i} marked unread`:`Day ${i} complete`,()=>{if(was)S.done[i]=ymd(today());else delete S.done[i]})}
-
-function renderToday(){
-  $("todayDate").textContent=fmt(today(),{weekday:"long",month:"long",day:"numeric"});
-  const n=doneCount(),p=n/N;
-  $("ringP").style.strokeDashoffset=326.7*(1-p);
-  $("pct").textContent=Math.round(p*100)+"%";$("ofN").textContent=`${n} of ${N}`;
-  const cd=calDay();
-  $("sDay").textContent=cd<1?`Starts in ${1-cd}d`:cd>N?"Finished":`${cd} of ${N}`;
-  const st=streak();$("sStreak").textContent=st+(st===1?" day":" days");
-  $("sLeft").textContent=(N-n)+" days";
-  const i=focusDay(),d=!!S.done[i];
-  $("tTag").textContent=n===N?"Plan complete":cd<1&&S.mode==="cal"?`Day 1 · starts ${fmt(dateOf(1))}`:`Day ${i}`+(S.mode==="cal"&&cd>=1&&cd<=N?" · Today's reading":" · Up next");
-  $("tPsg").textContent=PLAN[i-1];
-  $("tWhen").textContent=d?`Read on ${fmt(parse(S.done[i]))}`:`Scheduled for ${fmt(dateOf(i))}`;
-  const b=$("tMark");b.className="btn "+(d?"done":"pri");b.innerHTML=d?check.replace('#fff','currentColor')+" Completed":"Mark as read";
-  b.onclick=()=>toggle(i);$("tRead").href=link(i);$("tRead").textContent=`Read in ${S.ver}`;
-  // behind banner
-  const miss=[];if(S.mode==="cal")for(let k=1;k<Math.min(cd,N+1);k++)if(!S.done[k])miss.push(k);
-  const bh=$("behind");
-  if(miss.length){bh.hidden=false;bh.innerHTML=`<div class="note"><span>You have ${miss.length} earlier ${miss.length===1?"day":"days"} unread, starting with Day ${miss[0]}.</span><button id="goMiss">Show</button></div>`;
-    $("goMiss").onclick=()=>{filter="todo";location.hash="plan"}}else bh.hidden=true;
-  const up=[];for(let k=i+1;k<=N&&up.length<3;k++)if(!S.done[k])up.push(k);
-  $("upNext").innerHTML=up.length?up.map(k=>`<a class="mini" href="${link(k)}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none"><span class="d">Day ${k}</span><span class="p">${esc(PLAN[k-1])}</span><span class="d" style="text-align:right">${esc(fmt(dateOf(k),{month:"short",day:"numeric"}))}</span></a>`).join(""):`<div class="empty">Nothing left — well done.</div>`;
-}
-
-let filter="all";
-function renderPlan(){
-  const q=$("q").value.trim().toLowerCase(),cur=focusDay();
-  $("planSub").textContent=`${doneCount()} of ${N} read · started ${fmt(parse(S.start),{month:"long",day:"numeric",year:"numeric"})}`;
-  document.querySelectorAll(".seg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.f===filter));
-  const sections=[["Old Testament",1,137],["New Testament",138,180]];
-  let html="";
-  for(const[name,a,z]of sections){
-    const rows=[];
-    for(let i=a;i<=z;i++){const d=!!S.done[i];
-      if(filter==="todo"&&d||filter==="done"&&!d)continue;
-      if(q&&!(PLAN[i-1].toLowerCase().includes(q)||String(i)===q))continue;
-      rows.push(`<button class="row${d?" on":""}${i===cur?" cur":""}" data-i="${i}" id="d${i}" aria-pressed="${d}"><span class="chk">${check}</span><span class="t"><b>${esc(PLAN[i-1])}</b><small>Day ${i} · ${i===cur?"Today · ":""}${esc(fmt(dateOf(i)))}</small></span></button>`)}
-    if(rows.length)html+=`<p class="ghead">${name}</p><div class="group">${rows.join("")}</div>`;
-  }
-  $("list").innerHTML=html||`<div class="group"><div class="empty">No days match.</div></div>`;
-}
-$("list").onclick=e=>{const r=e.target.closest(".row");if(r)toggle(+r.dataset.i)};
-$("q").oninput=renderPlan;
-document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{filter=b.dataset.f;renderPlan()});
-
-function renderSettings(){$("start").value=S.start;$("mode").value=S.mode;$("ver").value=S.ver}
-$("start").onchange=e=>{if(e.target.value){S.start=e.target.value;save();render()}};
-$("mode").onchange=e=>{S.mode=e.target.value;save();render()};
-$("ver").onchange=e=>{S.ver=e.target.value;save();render()};
-
+$("undo").onclick=()=>{if(lastUndo){lastUndo();lastUndo=null;save();renderAll()}$("toast").classList.remove("show")};
 let sheetCb=null;
-function ask(t,m,ok,cb){$("shT").textContent=t;$("shM").textContent=m;$("shOk").textContent=ok;sheetCb=cb;$("sheet").hidden=false;$("shNo").focus()}
-$("shNo").onclick=()=>{$("sheet").hidden=true};
-$("sheet").onclick=e=>{if(e.target.id==="sheet")$("sheet").hidden=true};
-$("shOk").onclick=()=>{$("sheet").hidden=true;if(sheetCb)sheetCb()};
-$("reset").onclick=()=>ask("Reset all progress?","Every day will be marked unread. You can undo right after.","Reset Progress",()=>{const old=S.done;S.done={};save();render();toast("Progress reset",()=>{S.done=old})});
-$("catchUp").onclick=()=>{const cd=Math.min(calDay()-1,N);if(cd<1){toast("No past days yet");return}
-  ask(`Mark days 1–${cd} as read?`,"Use this if you've already been following the plan.","Mark as Read",()=>{const old={...S.done};for(let i=1;i<=cd;i++)if(!S.done[i])S.done[i]=ymd(today());save();render();toast(`Days 1–${cd} marked read`,()=>{S.done=old})})};
+function ask(t,m,ok,cb){$("shT").textContent=t;$("shM").textContent=m;$("shOk").textContent=ok;sheetCb=cb;$("sheetm").hidden=false;$("shNo").focus()}
+$("shNo").onclick=()=>{$("sheetm").hidden=true};
+$("sheetm").onclick=e=>{if(e.target.id==="sheetm")$("sheetm").hidden=true};
+$("shOk").onclick=()=>{$("sheetm").hidden=true;if(sheetCb)sheetCb()};
 
-function route(){const v=["today","plan","settings"].includes(location.hash.slice(1))?location.hash.slice(1):"today";
+/* ================= Shell ================= */
+const ICON_TODAY='<svg viewBox="0 0 32 32" fill="currentColor"><path d="M28,4.2H4c-1.1,0-2,0.9-2,2V28c0,1.1,0.9,2,2,2h24c1.1,0,2-0.9,2-2V6.2C30,5,29.1,4.2,28,4.2z M27.9,27.4  c0,0.2-0.2,0.4-0.4,0.4H4.6c-0.2,0-0.4-0.2-0.4-0.4V8.9c0-0.2,0.2-0.4,0.4-0.4h22.9c0.2,0,0.4,0.2,0.4,0.4V27.4z"/><path d="M8.5,2C7.9,2,7.4,2.6,7.4,3.4v1.4h2.2V3.4C9.5,2.6,9.1,2,8.5,2z"/><path d="M23.5,2c-0.6,0-1.1,0.6-1.1,1.4v1.4h2.1V3.4C24.6,2.7,24.1,2,23.5,2z"/><path d="M13.3,10.6H6.7c-0.4,0-0.7,0.3-0.7,0.7v6.6c0,0.4,0.3,0.7,0.7,0.7h6.6c0.4,0,0.7-0.3,0.7-0.7v-6.6  C14,10.9,13.7,10.6,13.3,10.6z"/></svg>';
+const ICON_SET='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.61,21.75H10.39a2.14,2.14,0,0,1-2.14-2.14.63.63,0,0,0-.32-.56.61.61,0,0,0-.64,0,2.12,2.12,0,0,1-1.63.22,2.18,2.18,0,0,1-1.3-1L2.75,15.48a2.14,2.14,0,0,1,.78-2.92A.63.63,0,0,0,3.86,12a.62.62,0,0,0-.32-.55,2.15,2.15,0,0,1-.79-2.93L4.36,5.73a2.18,2.18,0,0,1,1.3-1A2.09,2.09,0,0,1,7.28,5a.65.65,0,0,0,1-.55,2.14,2.14,0,0,1,2.14-2.15h3.22a2.14,2.14,0,0,1,2.14,2.14.63.63,0,0,0,.32.56.61.61,0,0,0,.64,0,2.12,2.12,0,0,1,1.63-.22,2.18,2.18,0,0,1,1.3,1l1.61,2.79h0a2.14,2.14,0,0,1-.78,2.92.63.63,0,0,0-.33.56.62.62,0,0,0,.32.55,2.15,2.15,0,0,1,.79,2.93l-1.61,2.79a2.18,2.18,0,0,1-1.3,1,2.09,2.09,0,0,1-1.62-.22.65.65,0,0,0-1,.55A2.14,2.14,0,0,1,13.61,21.75Zm-6-4.29a2.15,2.15,0,0,1,1.07.29A2.12,2.12,0,0,1,9.75,19.6a.65.65,0,0,0,.64.65h3.22a.64.64,0,0,0,.64-.64,2.13,2.13,0,0,1,1.07-1.86,2.1,2.1,0,0,1,2.14,0,.64.64,0,0,0,.88-.23L20,14.73a.63.63,0,0,0-.23-.87,2.14,2.14,0,0,1,0-3.71A.64.64,0,0,0,20,9.27L18.34,6.48a.65.65,0,0,0-.39-.3.62.62,0,0,0-.48.07A2.15,2.15,0,0,1,14.25,4.4a.65.65,0,0,0-.64-.65H10.39a.64.64,0,0,0-.64.64A2.13,2.13,0,0,1,8.68,6.25a2.1,2.1,0,0,1-2.14,0,.64.64,0,0,0-.88.23L4.05,9.27a.63.63,0,0,0,.23.87,2.14,2.14,0,0,1,0,3.71.64.64,0,0,0-.24.88l1.61,2.79a.65.65,0,0,0,.39.3.62.62,0,0,0,.48-.07A2.21,2.21,0,0,1,7.61,17.46Z"/><path d="M12,15.75A3.75,3.75,0,1,1,15.75,12,3.75,3.75,0,0,1,12,15.75Zm0-6A2.25,2.25,0,1,0,14.25,12,2.25,2.25,0,0,0,12,9.75Z"/></svg>';
+const TABBED=MODULES.filter(m=>m.tab);
+const VIEWS=["today",...TABBED.map(m=>m.id),"settings"];
+$("tabs").innerHTML=[["today","Today",ICON_TODAY],...TABBED.map(m=>[m.id,m.tab,m.icon]),["settings","Settings",ICON_SET]].map(([v,l,i])=>`<a href="#${v}" data-v="${v}">${i}${esc(l)}</a>`).join("");
+TABBED.forEach(m=>{const sec=document.createElement("section");sec.id="v-"+m.id;sec.className="view";sec.hidden=true;$("v-settings").before(sec);m.mount(sec)});
+$("modSettings").innerHTML=MODULES.map(m=>m.settings?m.settings():"").join("");
+MODULES.forEach(m=>m.bindSettings&&m.bindSettings());
+$("ver").onchange=e=>{S.ver=e.target.value;save();renderAll()};
+$("vSave").onclick=()=>{const t=$("vText").value.replace(/\s+/g," ").trim();if(!t){toast("Paste a verse first");return}
+  S.verse={text:t,ref:$("vRef").value.trim()};save();$("vText").blur();$("vRef").blur();renderAll();toast("Verse saved")};
+$("vClear").onclick=()=>{const old=S.verse;S.verse={text:"",ref:""};save();renderAll();toast("Verse cleared",()=>{S.verse=old})};
+document.addEventListener("click",e=>{const el=e.target.closest("[data-act]");if(!el||el.disabled)return;
+  const[m,a]=el.dataset.act.split(".");if(MOD[m]&&MOD[m].actions[a]){e.preventDefault();MOD[m].actions[a](el)}});
+
+const VFONTS=[["Lora","Lora · warm and readable",1,400],["Cormorant Garamond","Cormorant Garamond · elegant, classic",1.2,500],["EB Garamond","EB Garamond · old-style book",1.12,400],["Crimson Text","Crimson Text · traditional Bible print",1.12,400],["Playfair Display","Playfair Display · bold, high-contrast",.98,400],["Libre Baskerville","Libre Baskerville · stately and open",.92,400]];
+function applyFont(){const f=VFONTS.find(x=>x[0]===S.vFont)||VFONTS[0],r=document.documentElement.style;r.setProperty("--vf",`"${f[0]}"`);r.setProperty("--vs",f[2]);r.setProperty("--vw",f[3])}
+$("vFont").innerHTML=VFONTS.map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join("");
+$("vFont").onchange=e=>{S.vFont=e.target.value;save();renderAll()};
+function openVerse(){const cv=S.verse||{},ref=(cv.ref||"").trim();$("vFull").textContent=cv.text||"";$("vFr").textContent=ref?dash(ref):"";$("vFr").hidden=!ref;
+  $("vRd").hidden=!ref;if(ref){$("vRd").href=gateway(ref);$("vRd").textContent=`Read in ${S.ver}`}$("vmodal").hidden=false;$("vX").focus()}
+const closeVerse=()=>{$("vmodal").hidden=true};
+$("vX").onclick=closeVerse;$("vmodal").onclick=e=>{if(e.target.id==="vmodal")closeVerse()};
+addEventListener("keydown",e=>{if(e.key==="Escape")closeVerse()});
+function renderToday(){applyTime();applyFont();
+  $("tDate").textContent=fmt(today(),{weekday:"long",month:"long",day:"numeric"});
+  const cv=S.verse||{},txt=(cv.text||"").trim(),ref=(cv.ref||"").trim(),LIM=195,long=txt.length>LIM;
+  $("verse").hidden=!txt;
+  if(txt){let cut=txt;if(long){cut=txt.slice(0,LIM);cut=cut.slice(0,cut.lastIndexOf(" ")).replace(/[\s,;:.\-–—]+$/,"")+"…"}
+    const p=$("vtx"),CARET='<button class="caret" id="vMore" aria-label="Show the full verse"><svg viewBox="0 0 9 15"><path d="M1.5 1.5l6 6-6 6" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
+    p.classList.toggle("more",long);
+    p.textContent=cut;p.onclick=long?openVerse:null;
+    const r=$("vref");r.hidden=!ref&&!long;r.textContent=ref?dash(ref):"";
+    if(long){r.insertAdjacentHTML("beforeend",CARET);r.href="#";r.removeAttribute("target");r.onclick=e=>{e.preventDefault();openVerse()}}
+    else{r.href=ref?gateway(ref):"#";r.target="_blank";r.onclick=null}}
+  $("todayCards").innerHTML=MODULES.map(m=>m.todayCard()).join("")}
+function renderSettings(){$("ver").value=S.ver;
+  const cv=S.verse||{};if(document.activeElement!==$("vText"))$("vText").value=cv.text||"";if(document.activeElement!==$("vRef"))$("vRef").value=cv.ref||"";
+  $("vRef").placeholder="e.g. Psalm 23:1";$("vFont").value=(VFONTS.find(x=>x[0]===S.vFont)||VFONTS[0])[0];
+  $("vPrev").textContent=(cv.text||"").trim()?(cv.text.length>90?cv.text.slice(0,cv.text.lastIndexOf(" ",90))+"…":cv.text):"The Lord is my shepherd; I shall not want.";
+  $("vNote").textContent=(cv.text||"").trim()?"Your verse shows under the greeting on Today until you change or clear it.":"Paste any verse to show it under the greeting on Today.";MODULES.forEach(m=>m.syncSettings&&m.syncSettings());renderSync()}
+function renderAll(){renderToday();TABBED.forEach(m=>m.render());renderSettings()}
+$("resetAll").onclick=()=>ask("Reset all progress?","Every section will be marked unread. You can undo right after.","Reset Progress",()=>{const old=JSON.parse(JSON.stringify(S));MODULES.forEach(m=>m.reset());save();renderAll();toast("Progress reset",()=>{S=old})});
+
+/* ================= Sync (Supabase) ================= */
+let SY=null,syncSt="off",syncMsg="",syncForm=null,syncErr="",pushT;
+try{SY=JSON.parse(localStorage.getItem(SKEY))}catch(e){}
+const rpc=(cfg,fn,body)=>fetch(cfg.u.replace(/\/+$/,"")+"/rest/v1/rpc/"+fn,{method:"POST",headers:{"apikey":cfg.k,"Authorization":"Bearer "+cfg.k,"Content-Type":"application/json"},body:JSON.stringify(body)})
+  .then(r=>r.text().then(t=>{if(!r.ok)throw new Error(r.status===404?"Setup step 2 (SQL) not found":"Error "+r.status);return t?JSON.parse(t):null}));
+const clock=()=>new Date().toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"});
+const offMsg=e=>navigator.onLine?e.message:"Offline — will sync when you're back online";
+function setSt(st,m){syncSt=st;syncMsg=m;renderSync()}
+async function push(){if(!SY)return;if(!S.updated){S.updated=Date.now();store()}
+  try{await rpc(SY,"save_progress",{p_id:SY.i,p_data:S});setSt("ok","Synced at "+clock())}catch(e){setSt("err",offMsg(e))}}
+function queuePush(){if(!SY)return;setSt("busy","Saving…");clearTimeout(pushT);pushT=setTimeout(push,700)}
+async function pull(){if(!SY)return;setSt("busy","Syncing…");
+  try{const r=await rpc(SY,"get_progress",{p_id:SY.i});
+    if(r&&typeof r==="object"&&(r.updated||0)>(S.updated||0)){S=Object.assign(fresh(),r);store();renderAll();setSt("ok","Synced at "+clock())}
+    else if(!r||(r.updated||0)<(S.updated||0))await push();
+    else setSt("ok","Synced at "+clock())}
+  catch(e){setSt("err",offMsg(e))}}
+const code=()=>btoa(JSON.stringify(SY));
+function renderSync(){const b=$("syncBox");
+  const err=syncErr?`<p class="err">${esc(syncErr)}</p>`:"";
+  if(syncForm==="new")b.innerHTML=`<div class="fld"><label>Project URL<input id="sU" placeholder="https://abcd.supabase.co" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="url"></label><label>Publishable key<input id="sK" placeholder="sb_publishable_…" autocapitalize="off" autocorrect="off" spellcheck="false"></label>${err}<button class="go2" id="sGo">Turn on sync</button><button class="go2 alt" id="sX">Cancel</button></div>`;
+  else if(syncForm==="join")b.innerHTML=`<div class="fld"><label>Sync code from your other device<textarea id="sC" placeholder="Paste sync code" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea></label>${err}<button class="go2" id="sJ">Join sync</button><button class="go2 alt" id="sX">Cancel</button></div>`;
+  else if(syncForm==="show"){b.innerHTML=`<div class="fld"><label>Your sync code — select it all and copy<textarea id="sShow" readonly>${esc(code())}</textarea></label><button class="go2" id="sX">Done</button></div>`;setTimeout(()=>{const t=$("sShow");if(t){t.focus();t.select()}},50)}
+  else if(!SY)b.innerHTML=`<div class="set btn"><button id="sNew">Set up sync (first device)</button></div><div class="set btn"><button id="sJoin">Join with a sync code</button></div>`;
+  else b.innerHTML=`<div class="set"><span>Status</span><span class="sst"><i class="dot ${syncSt}"></i>${esc(syncMsg||"Not synced yet")}</span></div><div class="set btn"><button id="sNow">Sync now</button></div><div class="set btn"><button id="sCopy">Copy sync code</button></div><div class="set btn red"><button id="sOff">Turn off sync on this device</button></div>`;
+  $("syncFoot").textContent=SY?"Progress syncs automatically on every device that has joined with your sync code.":"Keep your progress the same on your phone, iPad and computer.";
+  const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
+  on("sNew",()=>{syncForm="new";syncErr="";renderSync()});
+  on("sJoin",()=>{syncForm="join";syncErr="";renderSync()});
+  on("sX",()=>{syncForm=null;syncErr="";renderSync()});
+  on("sNow",pull);
+  on("sCopy",()=>{const c=code();try{navigator.clipboard.writeText(c).then(()=>toast("Sync code copied")).catch(()=>{syncForm="show";renderSync()})}catch(e){syncForm="show";renderSync()}});
+  on("sOff",()=>ask("Turn off sync?","This device keeps its current progress but stops syncing. Your other devices aren't affected.","Turn Off",()=>{SY=null;try{localStorage.removeItem(SKEY)}catch(e){}syncSt="off";syncMsg="";renderSync()}));
+  on("sGo",async()=>{const u=$("sU").value.trim(),k=$("sK").value.trim();
+    if(!/^https:\/\/.+/.test(u)||!k){syncErr="Enter both the Project URL and the publishable key.";renderSync();return}
+    const a=new Uint8Array(16);crypto.getRandomValues(a);const cfg={u,k,i:[...a].map(x=>x.toString(16).padStart(2,"0")).join("")};
+    $("sGo").textContent="Connecting…";
+    try{await rpc(cfg,"get_progress",{p_id:cfg.i});SY=cfg;localStorage.setItem(SKEY,JSON.stringify(SY));syncForm=null;syncErr="";await push();toast("Sync is on")}
+    catch(e){syncErr="Couldn't connect ("+e.message+"). Check the URL and key, and that you ran the SQL step.";renderSync()}});
+  on("sJ",async()=>{let cfg;try{cfg=JSON.parse(atob($("sC").value.trim()));if(!cfg.u||!cfg.k||!cfg.i)throw 0}catch(e){syncErr="That doesn't look like a sync code. Copy it again from your other device.";renderSync();return}
+    $("sJ").textContent="Connecting…";
+    try{const r=await rpc(cfg,"get_progress",{p_id:cfg.i});SY=cfg;localStorage.setItem(SKEY,JSON.stringify(SY));syncForm=null;syncErr="";
+      if(r&&typeof r==="object"){S=Object.assign(fresh(),r);store();renderAll();setSt("ok","Synced at "+clock())}else await push();toast("Joined sync")}
+    catch(e){syncErr="Couldn't connect ("+e.message+").";renderSync()}});
+}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){renderAll();pull()}});
+addEventListener("online",pull);
+setInterval(()=>{const p=period;applyTime();if(p!==period)renderToday()},60000);
+
+/* ================= Router ================= */
+function route(){const h=location.hash.slice(1),v=VIEWS.includes(h)?h:"today";
   document.querySelectorAll(".view").forEach(s=>s.hidden=s.id!=="v-"+v);
   document.querySelectorAll(".tabs a").forEach(a=>{if(a.dataset.v===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
-  render();window.scrollTo(0,0);
-  if(v==="plan"){const el=$("d"+focusDay());if(el&&filter==="all"&&!$("q").value)el.scrollIntoView({block:"center"})}}
-function render(){renderToday();renderPlan();renderSettings()}
+  renderAll();window.scrollTo(0,0);hfade();
+  $("sbarT").textContent=v==="today"?fmt(today(),{weekday:"long",month:"long",day:"numeric"}):v==="settings"?"Settings":MOD[v].tab==="Bible"?"Bible Reading":MOD[v].tab;if(MOD[v]&&MOD[v].onShow)MOD[v].onShow()}
+const hfade=()=>document.documentElement.style.setProperty("--hfade",Math.max(0,1-scrollY/140).toFixed(3));
+addEventListener("scroll",hfade,{passive:true});
 addEventListener("hashchange",route);
 route();
+if(SY)pull();
 }
 </script>
 </body>
