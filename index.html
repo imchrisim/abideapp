@@ -143,6 +143,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .set{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:6px 0;position:relative}
 .set+.set{border-top:1px solid var(--line)}
 .set input[type=date],.set select{font:inherit;font-size:16px;color:var(--acc);background:var(--fill);border:0;border-radius:8px;padding:6px 10px;min-height:36px}
+.sw{appearance:none;-webkit-appearance:none;width:51px;height:31px;border-radius:16px;background:var(--ring);position:relative;cursor:pointer;flex:none;transition:background .2s;margin:0}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:transform .2s}
+.sw:checked{background:#34c759}.sw:checked::after{transform:translateX(20px)}
+.set[hidden]{display:none}
 .set.btn button{color:var(--acc);width:100%;text-align:left;min-height:44px}
 .set.red button{color:var(--red)}
 .foot{font-size:13px;color:var(--sub);margin:8px 6px 0}
@@ -259,14 +263,14 @@ const DEV0="2026-12-01",DEV=["Isaiah 43:1-13","Isaiah 43:14-28","Isaiah 44:1-20"
 const devotional={
   id:"dev",tab:"Devotional",cls:"dev",title:"Daily Devotional",
   icon:'<svg viewBox="8 -2 84 84" fill="currentColor"><g transform="translate(-451,-233)"><path d="M478.921,293.101C478.921,294.205 478.024,295.101 476.921,295.101C475.817,295.101 474.921,294.205 474.921,293.101C474.921,278.558 486.728,266.751 501.271,266.751C515.814,266.751 527.621,278.558 527.621,293.101C527.621,294.205 526.724,295.101 525.621,295.101C524.517,295.101 523.621,294.205 523.621,293.101C523.621,280.766 513.606,270.751 501.271,270.751C488.935,270.751 478.921,280.766 478.921,293.101ZM503.271,259.865C503.271,260.969 502.374,261.865 501.271,261.865C500.167,261.865 499.271,260.969 499.271,259.865L499.271,249.7C499.271,248.596 500.167,247.7 501.271,247.7C502.374,247.7 503.271,248.596 503.271,249.7L503.271,259.865ZM534.507,295.101C533.403,295.101 532.507,294.205 532.507,293.101C532.507,291.997 533.403,291.101 534.507,291.101L544.672,291.101C545.776,291.101 546.672,291.997 546.672,293.101C546.672,294.205 545.776,295.101 544.672,295.101L534.507,295.101ZM468.035,291.101C469.138,291.101 470.035,291.997 470.035,293.101C470.035,294.205 469.138,295.101 468.035,295.101L457.869,295.101C456.766,295.101 455.869,294.205 455.869,293.101C455.869,291.997 456.766,291.101 457.869,291.101L468.035,291.101ZM526.186,271.014C525.406,271.794 524.138,271.794 523.358,271.014C522.577,270.233 522.577,268.966 523.358,268.185L530.546,260.997C531.326,260.217 532.593,260.217 533.374,260.997C534.155,261.778 534.155,263.045 533.374,263.826L526.186,271.014ZM479.183,268.185C479.964,268.966 479.964,270.233 479.183,271.014C478.403,271.794 477.135,271.794 476.355,271.014L469.167,263.826C468.387,263.045 468.387,261.778 469.167,260.997C469.948,260.217 471.215,260.217 471.996,260.997L479.183,268.185ZM474.175,309.669C473.071,309.669 472.175,308.773 472.175,307.669C472.175,306.565 473.071,305.669 474.175,305.669L528.366,305.669C529.47,305.669 530.366,306.565 530.366,307.669C530.366,308.773 529.47,309.669 528.366,309.669L474.175,309.669ZM545.253,298.089C546.357,298.089 547.253,298.985 547.253,300.089C547.253,301.193 546.357,302.089 545.253,302.089L514.818,302.089C514.373,302.089 513.94,301.94 513.589,301.667L501.271,292.07L488.952,301.667C488.601,301.94 488.168,302.089 487.723,302.089L457.288,302.089C456.184,302.089 455.288,301.193 455.288,300.089C455.288,298.985 456.184,298.089 457.288,298.089L487.036,298.089L500.041,287.957C500.764,287.394 501.777,287.394 502.5,287.957L515.505,298.089L545.253,298.089Z"/></g></svg>',
-  defaults:()=>({dev:{},utmEd:"modern-classic"}),
+  defaults:()=>({dev:{},utmEd:"modern-classic",showUtm:true,showTp:true}),
   date:i=>ymd(addDays(parse(DEV0),i)),
   idx:ds=>daysBetween(parse(DEV0),parse(ds)),
   ref(ds){const i=this.idx(ds);return i>=0&&i<DEV.length?DEV[i]:null},
   title(ds){const i=this.idx(ds);return nice(DEV[i],DEV[i+1],false)},
   isDone:ds=>!!(S.dev&&S.dev[ds]),
-  links(){return [["My Utmost for His Highest","Oswald Chambers",`https://utmost.org/${S.utmEd||"modern-classic"}/today/`,"#f6ebe3","#8e5b3a","U"],
-    ["Turning Point","David Jeremiah","https://www.davidjeremiah.org/magazine/daily-devotional","#e5eff5","#2f6f8f","T"]]},
+  links(){return [S.showUtm!==false&&["My Utmost for His Highest","Oswald Chambers",`https://utmost.org/${S.utmEd||"modern-classic"}/today/`,"#f6ebe3","#8e5b3a","U"],
+    S.showTp!==false&&["Turning Point","David Jeremiah","https://www.davidjeremiah.org/magazine/daily-devotional","#e5eff5","#2f6f8f","T"]].filter(Boolean)},
   linkRows(){return this.links().map(([n,s,u,bg,fg,l])=>`<div class="it"><span class="badge" style="background:${bg};color:${fg}">${l}</span><a class="go" href="${esc(u)}" target="_blank" rel="noopener"><span class="t"><b>${esc(n)}</b><small>${esc(s)}</small></span>${CHEV}</a></div>`).join("")},
   todayCard(){const td=ymd(today()),ref=this.ref(td);
     const first=ref?rowHtml({act:"dev.toggle",data:`data-d="${td}"`,on:this.isDone(td),title:this.title(td),sub:"Today's Scripture",href:gateway(ref)}):"";
@@ -274,7 +278,7 @@ const devotional={
   st:{showDone:false,q:""},
   mount(sec){sec.innerHTML=`${skyHead("Devotional","Daily Schedule")}<div class="sheet"><div class="wrap dev">
     <p class="lab"><i></i>This week</p><div class="card pad"><div class="week" id="dWeek"></div></div>
-    <p class="lab"><i></i>More for today</p><div class="card" id="dLinks"></div>
+    <div id="dMore"><p class="lab"><i></i>More for today</p><div class="card" id="dLinks"></div></div>
     <input class="search" id="dQ" type="search" placeholder="Search books or dates" aria-label="Search devotional">
     <div class="sd"><button id="dSD"></button></div><div id="dList"></div></div></div>`;
     $("dQ").oninput=e=>{this.st.q=e.target.value.trim().toLowerCase();this.render()};
@@ -282,7 +286,7 @@ const devotional={
   render(){const td=ymd(today()),{showDone,q}=this.st,n=Object.keys(S.dev||{}).length;
     let w="";for(let k=6;k>=0;k--){const d=addDays(today(),-k),ds=ymd(d),has=!!this.ref(ds),on=this.isDone(ds);
       w+=`<button class="wk${on?" on":""}${k===0?" td":""}" data-act="dev.toggle" data-d="${ds}" ${has?"":"disabled"} aria-label="${esc(fmt(d,{weekday:"long",month:"short",day:"numeric"}))}${on?", read":""}"><b>${esc(d.toLocaleDateString(undefined,{weekday:"narrow"}))}</b><i>${d.getDate()}</i></button>`}
-    $("dWeek").innerHTML=w;$("dLinks").innerHTML=this.linkRows();
+    $("dWeek").innerHTML=w;$("dLinks").innerHTML=this.linkRows();$("dMore").hidden=!this.links().length;
     $("dSD").textContent=showDone?"Hide completed":`Show completed (${n})`;$("dSD").hidden=!n;
     const groups={};
     DEV.forEach((ref,i)=>{const ds=this.date(i),d=this.isDone(ds),dt=parse(ds);if(d&&!showDone)return;
@@ -292,9 +296,14 @@ const devotional={
     let h="";for(const m in groups)h+=`<p class="lab"><i></i>${esc(m)}</p><div class="card">${groups[m].join("")}</div>`;
     $("dList").innerHTML=h||`<div class="card"><div class="empty">${q?"Nothing matches.":"All caught up."}</div></div>`},
   onShow(){if(!this.st.q){const el=$("dv"+ymd(today()));if(el)el.scrollIntoView({block:"center"})}},
-  settings:()=>`<p class="lab dev"><i></i>Daily Devotional</p><div class="card"><label class="set"><span>Utmost edition</span><select id="utmEd"><option value="modern-classic">Modern Classic</option><option value="classic">Classic</option><option value="updated">Updated</option></select></label></div>`,
-  bindSettings(){$("utmEd").onchange=e=>{S.utmEd=e.target.value;save();renderAll()}},
-  syncSettings(){$("utmEd").value=S.utmEd||"modern-classic"},
+  settings:()=>`<p class="lab dev"><i></i>Daily Devotional</p><div class="card">
+    <label class="set"><span>My Utmost for His Highest</span><input type="checkbox" class="sw" id="showUtm"></label>
+    <label class="set" id="utmEdRow"><span>Utmost edition</span><select id="utmEd"><option value="modern-classic">Modern Classic</option><option value="classic">Classic</option><option value="updated">Updated</option></select></label>
+    <label class="set"><span>Turning Point</span><input type="checkbox" class="sw" id="showTp"></label></div>
+    <p class="foot">Turn off a devotional to hide its link on Today and the Devotional tab.</p>`,
+  bindSettings(){$("utmEd").onchange=e=>{S.utmEd=e.target.value;save();renderAll()};
+    $("showUtm").onchange=e=>{S.showUtm=e.target.checked;save();renderAll()};$("showTp").onchange=e=>{S.showTp=e.target.checked;save();renderAll()}},
+  syncSettings(){$("utmEd").value=S.utmEd||"modern-classic";$("showUtm").checked=S.showUtm!==false;$("showTp").checked=S.showTp!==false;$("utmEdRow").hidden=S.showUtm===false},
   reset(){S.dev={}},
   actions:{toggle(el){const ds=el.dataset.d;S.dev=S.dev||{};const was=!!S.dev[ds];
     const go=()=>{S.dev=S.dev||{};if(was)delete S.dev[ds];else S.dev[ds]=ymd(today());save();renderAll();
