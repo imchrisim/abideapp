@@ -100,6 +100,15 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .bar{flex:1;height:4px;border-radius:2px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;border-radius:2px;background:var(--c);transition:width .5s}
 .note{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;color:var(--c);background:color-mix(in srgb,var(--c) 10%,transparent);border-radius:10px;padding:6px 12px;margin:0 0 12px}
 .note button{font-weight:600;min-height:36px;white-space:nowrap}
+.bm{display:flex;align-items:center;gap:10px;min-height:48px;padding:4px 0 10px;flex-wrap:wrap}
+.bm svg{width:14px;height:17px;flex:none}
+.bmb{display:flex;align-items:center;gap:8px;color:var(--c);font-size:15px;font-weight:600;min-height:40px}
+.bml{flex:1;display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink);font-size:15px;min-height:40px;background:color-mix(in srgb,var(--c) 10%,transparent);border-radius:10px;padding:6px 12px}
+.bml svg{color:var(--c)}.bml span{display:grid;line-height:1.25}.bml span small{font-size:12px;color:var(--sub)}.bml b{font-weight:600;white-space:nowrap}.bml em{margin-left:auto;font-style:normal;color:var(--c);font-weight:600;font-size:14px}
+.bm .lnk{color:var(--c);font-size:15px;font-weight:600;min-height:40px;padding:0 4px}
+.bm select,.bm input{font:inherit;font-size:16px;color:var(--ink);background:var(--fill);border:0;border-radius:8px;padding:6px 10px;min-height:40px}
+.bm select{flex:1 1 150px}.bm input{width:84px}.bma{display:flex;align-items:center;gap:6px;width:100%;justify-content:flex-end}
+.bm .sv{background:var(--c);color:#fff;border-radius:10px;padding:0 14px;min-height:40px;font-weight:600}
 .dev{--c:var(--dev)}.ps{--c:var(--ps)}.bib{--c:var(--bib)}
 .checking .c{background:var(--c);border-color:var(--c);animation:pop .32s ease-out}
 .checking .c svg{opacity:1}.checking .c path{animation:draw .28s .08s ease-out both}
@@ -341,6 +350,9 @@ const PQ={"Colossians & Philemon":"Colossians; Philemon","1 & 2 Thessalonians":"
 /* PLAN holds 180 readings. The 90- and 60-day plans use the same readings in the same order,
    2 or 3 per day. Progress (S.done) is stored per reading, so switching plans keeps every check. */
 const R=PLAN.length,OT_END=137,PLANS=[180,90,60];
+/* chapter counts, only for books that appear as whole-book readings or at a book boundary in PLAN */
+const CH={"1 Chronicles":29,"Ruth":4,"Ezra":10,"Esther":10,"Ecclesiastes":12,"Song of Solomon":8,"Lamentations":5,"Hosea":14,"Joel":3,"Amos":9,"Obadiah":1,"Jonah":4,"Micah":7,"Nahum":3,"Habakkuk":3,"Zephaniah":3,"Haggai":2,"Zechariah":14,"Malachi":4,"2 Corinthians":13,"Galatians":6,"Ephesians":6,"Philippians":4,"Colossians":4,"Philemon":1,"1 Thessalonians":5,"2 Thessalonians":3,"1 Timothy":6,"2 Timothy":4,"Titus":3,"James":5,"1 Peter":5,"2 Peter":3,"Jude":1,"1 John":5,"2 John":1,"3 John":1};
+const BM_ICON='<svg viewBox="0 0 14 17"><path d="M2 1.5h10v14l-5-3.6-5 3.6z" fill="currentColor"/></svg>';
 const planLen=()=>PLANS.includes(+S.plan)?+S.plan:180;
 const bible={
   id:"bible",tab:"Bible",cls:"bib",
@@ -374,13 +386,36 @@ const bible={
   focus(){const N=this.N();if(S.mode==="pace")return this.nextUnread()||N;return Math.min(Math.max(this.calDay(),1),N)},
   missed(){const m=[];if(S.mode==="cal")for(let k=1;k<Math.min(this.calDay(),this.N()+1);k++)if(!this.isDone(k))m.push(k);return m},
   partial(i){const p=this.partDone(i),k=R/this.N();return p&&p<k?`${p} of ${k} read · `:""},
+  /* "where I left off" bookmark: S.bm={k,b,c,v}; k = the reading numbers of the plan day it belongs to */
+  dayKey(i){return this.parts(i).join(",")},
+  chapters(i){const out=[];const add=(b,c)=>{const l=out[out.length-1];if(!l||l.b!==b||l.c!==c)out.push({b,c})};
+    for(const r of this.parts(i)){const ref=PLAN[r-1];
+      if(PQ[ref]||!/\d+(:\d+)?$/.test(ref)){for(const b of (PQ[ref]||ref).split("; "))for(let c=1;c<=(CH[b]||1);c++)add(b,c);continue}
+      const m=ref.match(/^(.+?) (\d+)(?::\d+)?-(?:((?:\d )?[A-Za-z].*?) )?(\d+)(?::\d+)?$/);if(!m)continue;
+      const b1=m[1],b2=m[3]||m[1],s=+m[2],e=+m[4];
+      if(b1===b2)for(let c=s;c<=e;c++)add(b1,c);else{for(let c=s;c<=CH[b1];c++)add(b1,c);for(let c=1;c<=e;c++)add(b2,c)}}
+    return out},
+  bmFor(i){const b=S.bm;return b&&b.k===this.dayKey(i)?b:null},
+  bmLabel:b=>`${b.b==="Psalms"?"Psalm":b.b} ${b.c}${b.v?":"+b.v:""}`,
+  /* link from the bookmarked chapter to the end of the day's reading (the verse shows on the label) */
+  bmLink(i,b){const ch=this.chapters(i),j=ch.findIndex(x=>x.b===b.b&&x.c===b.c);if(j<0)return gateway(`${b.b} ${b.c}`);
+    const rest=ch.slice(j),segs=[];for(const x of rest){const l=segs[segs.length-1];if(l&&l.b===x.b)l.e=x.c;else segs.push({b:x.b,s:x.c,e:x.c})}
+    return gateway(segs.map(g=>g.s===g.e?`${g.b} ${g.s}`:`${g.b} ${g.s}-${g.e}`).join("; "))},
+  bmHtml(i){if(this.isDone(i))return "";const b=this.bmFor(i);
+    if(this.st.bmEdit){const ch=this.chapters(i),cur=b?`${b.b}|${b.c}`:"";
+      return `<div class="bm"><select id="bmCh" aria-label="Chapter">${ch.map(x=>`<option value="${esc(x.b+"|"+x.c)}"${x.b+"|"+x.c===cur?" selected":""}>${esc(this.bmLabel(x))}</option>`).join("")}</select>
+        <input id="bmV" inputmode="numeric" pattern="[0-9]*" placeholder="Verse" aria-label="Verse (optional)" value="${b&&b.v?esc(b.v):""}">
+        <span class="bma">${b?`<button class="lnk" data-act="bible.bmClear" style="margin-right:auto">Clear</button>`:""}<button class="lnk" data-act="bible.bmCancel">Cancel</button><button class="sv" data-act="bible.bmSave">Save</button></span></div>`}
+    if(b)return `<div class="bm"><a class="bml" href="${esc(this.bmLink(i,b))}" target="_blank" rel="noopener">${BM_ICON}<span><small>Left off at</small><b>${esc(this.bmLabel(b))}</b></span><em>Resume</em></a><button class="lnk" data-act="bible.bmEdit">Change</button></div>`;
+    return `<div class="bm"><button class="bmb" data-act="bible.bmEdit">${BM_ICON}Mark where I left off</button></div>`},
   todayCard(){const N=this.N(),i=this.focus(),n=this.count(),miss=this.missed(),cd=this.calDay();
     const sub=n===N?"Plan complete":(S.mode==="cal"&&cd<1)?`Starts ${fmt(this.dateOf(1))}`:`${this.partial(i)}Day ${i} of ${N}`;
     return `<p class="lab bib"><i></i>${this.title}</p><div class="card bib">
       ${rowHtml({act:"bible.toggle",data:`data-i="${i}"`,on:this.isDone(i),title:this.name(i),sub,href:this.link(i)})}
+      ${n===N?"":this.bmHtml(i)}
       ${miss.length?`<div class="note"><span>Day ${miss[0]}${miss.length>1?` and ${miss.length-1} more`:""} still open</span><button data-act="bible.missed">Show</button></div>`:""}
       <div class="prog"><div class="bar"><i style="width:${(this.readFrac()*100).toFixed(1)}%"></i></div><span>Genesis → Revelation</span></div></div>`},
-  st:{showDone:false,q:""},
+  st:{showDone:false,q:"",bmEdit:false},
   mount(sec){sec.innerHTML=`${skyHead("Bible Reading","","bSub")}<div class="sheet"><div class="wrap bib">
     <p class="lab"><i></i>Your progress</p><div class="card hero"><div class="ring"><svg viewBox="0 0 120 120"><circle class="tr" cx="60" cy="60" r="52"/><circle class="pr" id="bRing" cx="60" cy="60" r="52" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg><b><span id="bPct">0%</span><small id="bOf"></small></b></div>
     <div class="stats"><div class="stat"><span>Plan day</span><strong id="bDay"></strong></div><div class="stat"><span>Behind</span><strong id="bBehind"></strong></div><div class="stat"><span>Remaining</span><strong id="bLeft"></strong></div><div class="stat"><span>Ends</span><strong id="bEnd"></strong></div></div></div>
@@ -426,9 +461,16 @@ const bible={
   actions:{
     toggle(el){const i=+el.dataset.i,was=bible.isDone(i),ps=bible.parts(i),old=Object.fromEntries(ps.map(r=>[r,S.done[r]]));
       const restore=()=>{for(const r of ps){if(old[r])S.done[r]=old[r];else delete S.done[r]}};
-      const go=()=>{for(const r of ps){if(was)delete S.done[r];else if(!S.done[r])S.done[r]=ymd(today())}save();renderAll();
-        toast(was?`Day ${i} marked unread`:`Day ${i} read`,restore)};
+      const oldBm=S.bm;
+      const go=()=>{for(const r of ps){if(was)delete S.done[r];else if(!S.done[r])S.done[r]=ymd(today())}
+        if(!was&&bible.bmFor(i)){S.bm=null;bible.st.bmEdit=false}save();renderAll();
+        toast(was?`Day ${i} marked unread`:`Day ${i} read`,()=>{restore();S.bm=oldBm})};
       if(!was&&el.classList.contains("row")&&!bible.st.showDone)checkOut(el,go);else if(!was&&el.classList.contains("ck"))popCheck(el,go);else go()},
+    bmEdit(){bible.st.bmEdit=true;renderToday();const s=$("bmCh");if(s)s.focus()},
+    bmCancel(){bible.st.bmEdit=false;renderToday()},
+    bmSave(){const[b,c]=$("bmCh").value.split("|"),v=$("bmV").value.replace(/\D/g,"");
+      S.bm={k:bible.dayKey(bible.focus()),b,c:+c,v};bible.st.bmEdit=false;save();renderAll();toast(`Bookmarked ${bible.bmLabel(S.bm)}`)},
+    bmClear(){const old=S.bm;S.bm=null;bible.st.bmEdit=false;save();renderAll();toast("Bookmark cleared",()=>{S.bm=old})},
     missed(){bible.st.showDone=false;bible.st.q="";$("bQ").value="";if(location.hash==="#bible")route();else location.hash="bible"}}
 };
 
