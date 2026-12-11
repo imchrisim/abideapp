@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lora:ital@1&family=Cormorant+Garamond:ital,wght@1,500&family=EB+Garamond:ital@1&family=Crimson+Text:ital@1&family=Playfair+Display:ital@1&family=Libre+Baskerville:ital@1&display=swap" rel="stylesheet">
 <title>Abide</title>
-<meta name="claude:search" content="Abide is a daily tracker for spiritual habits: a verse you paste in yourself, set in an elegant italic serif, a daily devotional schedule with links to outside devotionals, a daily psalm, and a 180-day read-through-the-Bible plan. The Today screen has a sky header that changes with the time of day, from dawn to night. Check off each reading and sync across devices.">
+<meta name="claude:search" content="Abide is a daily tracker for spiritual habits: a verse you paste in yourself, set in an elegant italic serif, a daily devotional schedule with links to outside devotionals, a daily psalm, and a read-through-the-Bible plan in 180, 90 or 60 days. The Today screen has a sky header that changes with the time of day, from dawn to night. Check off each reading and sync across devices.">
 <style>
 /* VOICE: calm, warm, gentle — a morning companion, no scorekeeping
    IDEA: the light of the day; the sky above Today follows the clock (morning, afternoon, evening, night)
@@ -240,7 +240,7 @@ function nice(ref,next,allowBookChange){
   const m=ref.match(/^(.+?) (\d+):1-(?:(\d+):)?(\d+)$/);if(!m)return dash(ref);
   const[,book,c1,c2x]=m,c2=c2x||c1;
   const n=next&&next.match(/^(.+?) (\d+):(\d+)/);
-  const whole=!next?allowBookChange:(n&&((n[1]===book&&+n[2]===+c2+1&&n[3]==="1")||(allowBookChange&&n[1]!==book)));
+  const whole=!next?allowBookChange:(!n&&allowBookChange)||(n&&((n[1]===book&&+n[2]===+c2+1&&n[3]==="1")||(allowBookChange&&n[1]!==book)));
   if(!whole)return dash(ref);
   const b=c1===c2&&book==="Psalms"?"Psalm":book;
   return c1===c2?`${b} ${c1}`:`${b} ${c1}–${c2}`}
@@ -335,28 +335,51 @@ const psalm={
     if(!was)popCheck(el,go);else go()}}
 };
 
-/* ---------- Bible Reading (180 days) ---------- */
+/* ---------- Bible Reading (180, 90 or 60 days) ---------- */
 const PLAN=["Genesis 1:1-6:8","Genesis 6:9-11:26","Genesis 11:27-19:38","Genesis 20:1-25:11","Genesis 25:12-30:43","Genesis 31:1-36:43","Genesis 37:1-41:57","Genesis 42:1-46:34","Genesis 47:1-50:26","Exodus 1:1-7:7","Exodus 7:8-12:51","Exodus 13:1-18:27","Exodus 19:1-24:18","Exodus 25:1-31:18","Exodus 32:1-34:35","Exodus 35:1-40:38","Leviticus 1:1-6:7","Leviticus 6:8-10:20","Leviticus 11:1-15:33","Leviticus 16:1-22:33","Leviticus 23:1-27:34","Numbers 1:1-5:31","Numbers 6:1-10:36","Numbers 11:1-17:13","Numbers 18:1-24:25","Numbers 25:1-31:54","Numbers 32:1-36:13","Deuteronomy 1:1-4:49","Deuteronomy 5:1-11:32","Deuteronomy 12:1-18:22","Deuteronomy 19:1-26:19","Deuteronomy 27:1-30:20","Deuteronomy 31:1-34:12","Joshua 1:1-6:27","Joshua 7:1-12:24","Joshua 13:1-19:51","Joshua 20:1-24:33","Judges 1:1-5:31","Judges 6:1-10:5","Judges 10:6-16:31","Judges 17:1-21:25","Ruth","1 Samuel 1:1-7:17","1 Samuel 8:1-15:35","1 Samuel 16:1-22:23","1 Samuel 23:1-31:13","2 Samuel 1:1-8:18","2 Samuel 9:1-14:33","2 Samuel 15:1-20:26","2 Samuel 21:1-24:25","1 Kings 1:1-5:18","1 Kings 6:1-11:43","1 Kings 12:1-16:34","1 Kings 17:1-22:53","2 Kings 1:1-7:20","2 Kings 8:1-13:25","2 Kings 14:1-20:21","2 Kings 21:1-25:30","1 Chronicles 1:1-5:26","1 Chronicles 6:1-10:14","1 Chronicles 11:1-18:17","1 Chronicles 19:1-26:32","1 Chronicles 27:1-2 Chronicles 5:14","2 Chronicles 6:1-12:16","2 Chronicles 13:1-20:37","2 Chronicles 21:1-28:27","2 Chronicles 29:1-36:23","Ezra","Nehemiah 1:1-6:19","Nehemiah 7:1-13:31","Esther","Job 1:1-14:22","Job 15:1-28:28","Job 29:1-37:24","Job 38:1-42:17","Psalms 1-12","Psalms 13-24","Psalms 25-36","Psalms 37-48","Psalms 49-60","Psalms 61-72","Psalms 73-82","Psalms 83-94","Psalms 95-106","Psalms 107-118","Psalms 119-130","Psalms 131-140","Psalms 141-150","Proverbs 1:1-9:18","Proverbs 10:1-15:33","Proverbs 16:1-22:16","Proverbs 22:17-26:28","Proverbs 27:1-31:31","Ecclesiastes","Song of Solomon","Isaiah 1:1-6:13","Isaiah 7:1-12:6","Isaiah 13:1-20:6","Isaiah 21:1-27:13","Isaiah 28:1-35:10","Isaiah 36:1-39:8","Isaiah 40:1-48:22","Isaiah 49:1-54:17","Isaiah 55:1-66:24","Jeremiah 1:1-6:30","Jeremiah 7:1-12:17","Jeremiah 13:1-20:18","Jeremiah 21:1-28:17","Jeremiah 29:1-33:26","Jeremiah 34:1-39:18","Jeremiah 40:1-45:5","Jeremiah 46:1-49:39","Jeremiah 50:1-52:34","Lamentations","Ezekiel 1:1-7:27","Ezekiel 8:1-13:23","Ezekiel 14:1-19:14","Ezekiel 20:1-24:27","Ezekiel 25:1-32:32","Ezekiel 33:1-39:29","Ezekiel 40:1-43:11","Ezekiel 43:12-48:35","Daniel 1:1-4:37","Daniel 5:1-7:28","Daniel 8:1-12:13","Hosea","Joel","Amos","Obadiah","Jonah","Micah","Nahum","Habakkuk","Zephaniah","Haggai","Zechariah","Malachi","Matthew 1:1-7:29","Matthew 8:1-13:53","Matthew 13:54-19:2","Matthew 19:3-26:2","Matthew 26:3-28:20","Mark 1:1-6:6","Mark 6:7-10:52","Mark 11:1-16:20","John 1:1-7:52","John 7:53-11:57","John 12:1-17:26","John 18:1-21:25","Luke 1:1-4:30","Luke 4:31-9:50","Luke 9:51-14:35","Luke 15:1-19:44","Luke 19:45-24:53","Acts 1:1-6:15","Acts 7:1-12:25","Acts 13:1-18:22","Acts 18:23-23:35","Acts 24:1-28:31","Romans 1:1-8:39","Romans 9:1-16:27","1 Corinthians 1:1-6:20","1 Corinthians 7:1-16:24","2 Corinthians","Galatians","Ephesians","Philippians","Colossians & Philemon","1 & 2 Thessalonians","1 & 2 Timothy","Titus","Hebrews 1:1-7:28","Hebrews 8:1-13:25","James","1 Peter","2 Peter & Jude","1, 2 & 3 John","Revelation 1:1-8:5","Revelation 8:6-16:21","Revelation 17:1-22:21"];
 const PQ={"Colossians & Philemon":"Colossians; Philemon","1 & 2 Thessalonians":"1 Thessalonians; 2 Thessalonians","1 & 2 Timothy":"1 Timothy; 2 Timothy","2 Peter & Jude":"2 Peter; Jude","1, 2 & 3 John":"1 John; 2 John; 3 John"};
-const N=PLAN.length;
+/* PLAN holds 180 readings. The 90- and 60-day plans use the same readings in the same order,
+   2 or 3 per day. Progress (S.done) is stored per reading, so switching plans keeps every check. */
+const R=PLAN.length,OT_END=137,PLANS=[180,90,60];
+const planLen=()=>PLANS.includes(+S.plan)?+S.plan:180;
 const bible={
-  id:"bible",tab:"Bible",cls:"bib",title:"Bible in 180 Days",
+  id:"bible",tab:"Bible",cls:"bib",
+  get title(){return `Bible in ${planLen()} Days`},
   icon:'<svg viewBox="0 0 100 100" fill="currentColor"><path d="m91 38h-4.0508c-0.35938-2.8086-2.8906-5-5.9492-5h-7.75c-5.7305 0-11.289 1.3281-16.25 3.8516v-9.8516h11c2.2109 0 4-1.7891 4-4v-6c0-2.2109-1.7891-4-4-4h-11v-6c0-2.2109-1.7891-4-4-4h-6c-2.2109 0-4 1.7891-4 4v6h-11c-2.2109 0-4 1.7891-4 4v6c0 2.2109 1.7891 4 4 4h11v9.8516c-4.9688-2.5195-10.531-3.8516-16.25-3.8516h-7.75c-3.0586 0-5.5898 2.1914-5.9492 5h-4.0508c-3.3086 0-6 2.6914-6 6v47c0 3.3086 2.6914 6 6 6h82c3.3086 0 6-2.6914 6-6v-47c0-3.3086-2.6914-6-6-6zm-10-1c1.1016 0 2 0.76172 2 1.6914v43.391c0 0.92969-0.89844 1.6914-2 1.6914h-7.75c-7.8203 0-15.238 2.4297-21.25 6.9219v-23.691h1c2.2109 0 4-1.7891 4-4v-21.59c4.8516-2.8789 10.449-4.4102 16.25-4.4102h7.75zm-49-14v-6h13c1.1016 0 2-0.89844 2-2v-8h6v8c0 1.1016 0.89844 2 2 2h13v6h-13c-1.1016 0-2 0.89844-2 2v38h-6v-38c0-1.1016-0.89844-2-2-2zm-15 15.691c0-0.92969 0.89844-1.6914 2-1.6914h7.75c5.7891 0 11.379 1.5312 16.25 4.4102v21.59c0 2.2109 1.7891 4 4 4h1v23.691c-6.0117-4.4805-13.43-6.9219-21.25-6.9219h-7.75c-1.1016 0-2-0.76172-2-1.6914v-43.391zm-10 52.309v-47c0-1.1016 0.89844-2 2-2h4v40.078c0 3.1406 2.6914 5.6914 6 5.6914h7.75c6.3008 0 12.48 1.8711 17.559 5.2305h-35.309c-1.1016 0-2-0.89844-2-2zm86 0c0 1.1016-0.89844 2-2 2h-35.309c5.0781-3.3594 11.262-5.2305 17.559-5.2305h7.75c3.3086 0 6-2.5508 6-5.6914v-40.078h4c1.1016 0 2 0.89844 2 2z"/></svg>',
-  defaults(){return {start:ymd(today()),done:{},mode:"cal"}},
-  name:i=>nice(PLAN[i-1],PLAN[i],true),
+  defaults(){return {start:ymd(today()),done:{},mode:"cal",plan:180}},
+  N:()=>planLen(),
+  /* reading numbers (1-based, into PLAN) that make up plan day i */
+  parts(i){const k=R/planLen();return Array.from({length:k},(_,j)=>(i-1)*k+j+1)},
+  isDone(i){return this.parts(i).every(r=>S.done[r])},
+  partDone(i){return this.parts(i).filter(r=>S.done[r]).length},
+  /* merge back-to-back readings from the same book: "Genesis 1:1-6:8" + "Genesis 6:9-11:26" → "Genesis 1:1-11:26" */
+  groups(i){const g=[];for(const r of this.parts(i)){const ref=PLAN[r-1],last=g[g.length-1];
+      const m=ref.match(/^(.+?) (\d+(?::\d+)?)-(?:((?:\d )?[A-Za-z].*?) )?(\d+(?::\d+)?)$/);   // "Book 1:1-6:8", "Psalms 1-12" or "1 Chronicles 27:1-2 Chronicles 5:14"
+      const p=m&&{b1:m[1],s:m[2],b2:m[3]||m[1],e:m[4],r};
+      if(p&&last&&last.b2===p.b1){last.b2=p.b2;last.e=p.e;last.r=r}else g.push(p||{raw:ref,r})}
+    return g.map(x=>({ref:x.raw||(x.b1===x.b2?`${x.b1} ${x.s}-${x.e}`:`${x.b1} ${x.s}-${x.b2} ${x.e}`),x}))},
+  /* title for one group; "1 Chronicles 27:1-2 Chronicles 12:16" → "1 Chronicles 27 – 2 Chronicles 12" */
+  gname({ref,x}){const next=PLAN[x.r];
+    if(x.raw||x.b1===x.b2)return nice(ref,next,true);
+    const n=next&&next.match(/^(.+?) (\d+):(\d+)/),c2=+x.e.split(":")[0];
+    const whole=/:1$/.test(x.s)&&(!n||n[1]!==x.b2||(+n[2]===c2+1&&n[3]==="1"));
+    return whole?`${x.b1} ${x.s.split(":")[0]} – ${x.b2} ${c2}`:dash(ref)},
+  name(i){return this.groups(i).map(g=>this.gname(g).replace(/ (?=\d)/g,"\u00a0").replace(/–/g,"\u2060–\u2060")).join(" · ")},   // keep "Deuteronomy 1–4" from wrapping mid-reference
+  link(i){return gateway(this.groups(i).map(x=>PQ[x.ref]||x.ref).join("; "))},
   dateOf:i=>addDays(parse(S.start),i-1),
   calDay:()=>daysBetween(parse(S.start),today())+1,
-  count:()=>Object.keys(S.done).length,
-  nextUnread(){for(let i=1;i<=N;i++)if(!S.done[i])return i;return 0},
-  focus(){if(S.mode==="pace")return this.nextUnread()||N;return Math.min(Math.max(this.calDay(),1),N)},
-  link:i=>gateway(PQ[PLAN[i-1]]||PLAN[i-1]),
-  missed(){const m=[];if(S.mode==="cal")for(let k=1;k<Math.min(this.calDay(),N+1);k++)if(!S.done[k])m.push(k);return m},
-  todayCard(){const i=this.focus(),n=this.count(),miss=this.missed(),cd=this.calDay();
-    const sub=n===N?"Plan complete":(S.mode==="cal"&&cd<1)?`Starts ${fmt(this.dateOf(1))}`:`Day ${i} of ${N}`;
-    return `<p class="lab bib"><i></i>Bible in 180 Days</p><div class="card bib">
-      ${rowHtml({act:"bible.toggle",data:`data-i="${i}"`,on:!!S.done[i],title:this.name(i),sub,href:this.link(i)})}
+  count(){let n=0;for(let i=1;i<=this.N();i++)if(this.isDone(i))n++;return n},
+  readFrac:()=>Object.keys(S.done).filter(k=>+k>=1&&+k<=R).length/R,
+  nextUnread(){for(let i=1;i<=this.N();i++)if(!this.isDone(i))return i;return 0},
+  focus(){const N=this.N();if(S.mode==="pace")return this.nextUnread()||N;return Math.min(Math.max(this.calDay(),1),N)},
+  missed(){const m=[];if(S.mode==="cal")for(let k=1;k<Math.min(this.calDay(),this.N()+1);k++)if(!this.isDone(k))m.push(k);return m},
+  partial(i){const p=this.partDone(i),k=R/this.N();return p&&p<k?`${p} of ${k} read · `:""},
+  todayCard(){const N=this.N(),i=this.focus(),n=this.count(),miss=this.missed(),cd=this.calDay();
+    const sub=n===N?"Plan complete":(S.mode==="cal"&&cd<1)?`Starts ${fmt(this.dateOf(1))}`:`${this.partial(i)}Day ${i} of ${N}`;
+    return `<p class="lab bib"><i></i>${this.title}</p><div class="card bib">
+      ${rowHtml({act:"bible.toggle",data:`data-i="${i}"`,on:this.isDone(i),title:this.name(i),sub,href:this.link(i)})}
       ${miss.length?`<div class="note"><span>Day ${miss[0]}${miss.length>1?` and ${miss.length-1} more`:""} still open</span><button data-act="bible.missed">Show</button></div>`:""}
-      <div class="prog"><div class="bar"><i style="width:${(n/N*100).toFixed(1)}%"></i></div><span>Genesis → Revelation</span></div></div>`},
+      <div class="prog"><div class="bar"><i style="width:${(this.readFrac()*100).toFixed(1)}%"></i></div><span>Genesis → Revelation</span></div></div>`},
   st:{showDone:false,q:""},
   mount(sec){sec.innerHTML=`${skyHead("Bible Reading","","bSub")}<div class="sheet"><div class="wrap bib">
     <p class="lab"><i></i>Your progress</p><div class="card hero"><div class="ring"><svg viewBox="0 0 120 120"><circle class="tr" cx="60" cy="60" r="52"/><circle class="pr" id="bRing" cx="60" cy="60" r="52" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg><b><span id="bPct">0%</span><small id="bOf"></small></b></div>
@@ -365,38 +388,46 @@ const bible={
     <div class="sd"><button id="bSD"></button></div><div id="bList"></div></div></div>`;
     $("bQ").oninput=e=>{this.st.q=e.target.value.trim().toLowerCase();this.render()};
     $("bSD").onclick=()=>{this.st.showDone=!this.st.showDone;this.render()}},
-  render(){const n=this.count(),cd=this.calDay(),cur=this.focus(),{showDone,q}=this.st;
-    $("bSub").textContent=`Bible in 180 Days · started ${fmt(parse(S.start),{month:"short",day:"numeric"})}`;
-    $("bRing").style.strokeDashoffset=326.7*(1-n/N);$("bPct").textContent=Math.round(n/N*100)+"%";$("bOf").textContent=`${n} of ${N}`;
+  render(){const N=this.N(),n=this.count(),cd=this.calDay(),cur=this.focus(),{showDone,q}=this.st,f=this.readFrac();
+    $("bSub").textContent=`${this.title} · started ${fmt(parse(S.start),{month:"short",day:"numeric"})}`;
+    $("bRing").style.strokeDashoffset=326.7*(1-f);$("bPct").textContent=Math.round(f*100)+"%";$("bOf").textContent=`${n} of ${N}`;
     $("bDay").textContent=cd<1?`Starts in ${1-cd}d`:cd>N?"Finished":`${cd} of ${N}`;$("bLeft").textContent=(N-n)+(N-n===1?" day":" days");
-    let beh=0;for(let k=1;k<Math.min(cd,N+1);k++)if(!S.done[k])beh++;
+    let beh=0;for(let k=1;k<Math.min(cd,N+1);k++)if(!this.isDone(k))beh++;
     const bb=$("bBehind");bb.textContent=n===N?"Done":beh?`${beh} ${beh===1?"day":"days"}`:"On track";bb.style.color=beh?"var(--c)":"";
     $("bEnd").textContent=fmt(this.dateOf(N),{month:"short",day:"numeric",year:"numeric"});
     $("bSD").textContent=showDone?"Hide completed":`Show completed (${n})`;$("bSD").hidden=!n;
-    let h="";
-    for(const[name,a,z]of[["Old Testament",1,137],["New Testament",138,180]]){const rows=[];
-      for(let i=a;i<=z;i++){const d=!!S.done[i];if(d&&!showDone)continue;
-        const ti=this.name(i);if(q&&!(PLAN[i-1].toLowerCase().includes(q)||ti.toLowerCase().includes(q)||String(i)===q))continue;
-        rows.push(`<button class="row${d?" on":""}${i===cur?" cur":""}" data-act="bible.toggle" data-i="${i}" id="bd${i}" aria-pressed="${d}"><span class="c">${CHECK}</span><span class="t"><b>${esc(ti)}</b><small>Day ${i} · ${i===cur?"Today · ":""}${esc(fmt(this.dateOf(i)))}</small></span></button>`)}
-      if(rows.length)h+=`<p class="lab"><i></i>${name}</p><div class="card">${rows.join("")}</div>`}
+    const sec={"Old Testament":[],"New Testament":[]};
+    for(let i=1;i<=N;i++){const d=this.isDone(i);if(d&&!showDone)continue;
+      const ti=this.name(i),refs=this.parts(i).map(r=>PLAN[r-1].toLowerCase()).join(" ");
+      if(q&&!(refs.includes(q)||ti.toLowerCase().includes(q)||String(i)===q))continue;
+      sec[this.parts(i)[0]<=OT_END?"Old Testament":"New Testament"].push(`<button class="row${d?" on":""}${i===cur?" cur":""}" data-act="bible.toggle" data-i="${i}" id="bd${i}" aria-pressed="${d}"><span class="c">${CHECK}</span><span class="t"><b>${esc(ti)}</b><small>Day ${i} · ${i===cur?"Today · ":""}${d?"":this.partial(i)}${esc(fmt(this.dateOf(i)))}</small></span></button>`)}
+    let h="";for(const name in sec)if(sec[name].length)h+=`<p class="lab"><i></i>${name}</p><div class="card">${sec[name].join("")}</div>`;
     $("bList").innerHTML=h||`<div class="card"><div class="empty">${q?"Nothing matches.":"All caught up."}</div></div>`},
   onShow(){if(!this.st.q){const el=$("bd"+this.focus());if(el)el.scrollIntoView({block:"center"})}},
-  settings:()=>`<p class="lab bib"><i></i>Bible in 180 Days</p><div class="card">
+  settings:()=>`<p class="lab bib"><i></i>Bible Reading</p><div class="card">
+    <label class="set"><span>Plan length</span><select id="bPlan"><option value="180">180 days</option><option value="90">90 days</option><option value="60">60 days</option></select></label>
     <label class="set"><span>Start date</span><input type="date" id="bStart"></label>
     <label class="set"><span>Today's reading</span><select id="bMode"><option value="cal">Follow calendar</option><option value="pace">My own pace</option></select></label>
     <div class="set btn"><button id="bCatch">Mark all past days as read</button></div></div>
-    <p class="foot">“Follow calendar” shows the day matching your start date. “My own pace” always shows your next unread day.</p>`,
+    <p class="foot">All three plans use the same readings in the same order: 1 a day for 180 days, 2 a day for 90, 3 a day for 60. Your checks carry over when you switch. “Follow calendar” shows the day matching your start date. “My own pace” always shows your next unread day.</p>`,
   bindSettings(){
+    $("bPlan").onchange=e=>{S.plan=+e.target.value;save();renderAll();
+      const nu=this.nextUnread(),cd=this.calDay();
+      toast(`Switched to ${this.title}`);
+      if(S.mode==="cal"&&nu>1&&cd>nu){const ns=addDays(today(),-(nu-1)),old=S.start,ol=fmt(parse(old),{month:"short",day:"numeric"});
+        ask("Line up your start date?",`You've finished ${nu-1} ${nu===2?"day":"days"} of the ${planLen()}-day plan. Moving the start date to ${fmt(ns,{month:"short",day:"numeric"})} makes today day ${nu}. Keeping ${ol} puts today on day ${Math.min(cd,planLen())}.`,
+          "Move Start Date",()=>{S.start=ymd(ns);save();renderAll();toast("Start date moved",()=>{S.start=old})},`Keep ${ol}`)}};
     $("bStart").onchange=e=>{if(e.target.value){S.start=e.target.value;save();renderAll()}};
     $("bMode").onchange=e=>{S.mode=e.target.value;save();renderAll()};
-    $("bCatch").onclick=()=>{const cd=Math.min(this.calDay()-1,N);if(cd<1){toast("No past days yet");return}
-      ask(`Mark days 1–${cd} as read?`,"Use this if you've already been following the plan.","Mark as Read",()=>{const old={...S.done};for(let i=1;i<=cd;i++)if(!S.done[i])S.done[i]=ymd(today());save();renderAll();toast(`Days 1–${cd} marked read`,()=>{S.done=old})})}},
-  syncSettings(){$("bStart").value=S.start;$("bMode").value=S.mode},
+    $("bCatch").onclick=()=>{const cd=Math.min(this.calDay()-1,this.N());if(cd<1){toast("No past days yet");return}
+      ask(`Mark days 1–${cd} as read?`,"Use this if you've already been following the plan.","Mark as Read",()=>{const old={...S.done};for(let i=1;i<=cd;i++)for(const r of this.parts(i))if(!S.done[r])S.done[r]=ymd(today());save();renderAll();toast(`Days 1–${cd} marked read`,()=>{S.done=old})})}},
+  syncSettings(){$("bPlan").value=String(planLen());$("bStart").value=S.start;$("bMode").value=S.mode},
   reset(){S.done={}},
   actions:{
-    toggle(el){const i=+el.dataset.i,was=!!S.done[i];
-      const go=()=>{if(was)delete S.done[i];else S.done[i]=ymd(today());save();renderAll();
-        toast(was?`Day ${i} marked unread`:`Day ${i} read`,()=>{if(was)S.done[i]=ymd(today());else delete S.done[i]})};
+    toggle(el){const i=+el.dataset.i,was=bible.isDone(i),ps=bible.parts(i),old=Object.fromEntries(ps.map(r=>[r,S.done[r]]));
+      const restore=()=>{for(const r of ps){if(old[r])S.done[r]=old[r];else delete S.done[r]}};
+      const go=()=>{for(const r of ps){if(was)delete S.done[r];else if(!S.done[r])S.done[r]=ymd(today())}save();renderAll();
+        toast(was?`Day ${i} marked unread`:`Day ${i} read`,restore)};
       if(!was&&el.classList.contains("row")&&!bible.st.showDone)checkOut(el,go);else if(!was&&el.classList.contains("ck"))popCheck(el,go);else go()},
     missed(){bible.st.showDone=false;bible.st.q="";$("bQ").value="";if(location.hash==="#bible")route();else location.hash="bible"}}
 };
@@ -433,7 +464,7 @@ let lastUndo=null,tTimer;
 function toast(msg,undo){$("toastMsg").textContent=msg;lastUndo=undo;$("undo").hidden=!undo;$("toast").classList.add("show");clearTimeout(tTimer);tTimer=setTimeout(()=>$("toast").classList.remove("show"),3500)}
 $("undo").onclick=()=>{if(lastUndo){lastUndo();lastUndo=null;save();renderAll()}$("toast").classList.remove("show")};
 let sheetCb=null;
-function ask(t,m,ok,cb){$("shT").textContent=t;$("shM").textContent=m;$("shOk").textContent=ok;sheetCb=cb;$("sheetm").hidden=false;$("shNo").focus()}
+function ask(t,m,ok,cb,no){$("shT").textContent=t;$("shM").textContent=m;$("shOk").textContent=ok;$("shNo").textContent=no||"Cancel";sheetCb=cb;$("sheetm").hidden=false;$("shNo").focus()}
 $("shNo").onclick=()=>{$("sheetm").hidden=true};
 $("sheetm").onclick=e=>{if(e.target.id==="sheetm")$("sheetm").hidden=true};
 $("shOk").onclick=()=>{$("sheetm").hidden=true;if(sheetCb)sheetCb()};
