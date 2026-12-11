@@ -184,6 +184,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .tabs a[aria-current=page]{color:var(--acc);font-weight:600;background:rgba(255,255,255,.75);box-shadow:0 2px 8px rgba(60,50,160,.10)}
 :root.night .tabs a[aria-current=page]{background:rgba(255,255,255,.10);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
 .tabs svg{width:26px;height:26px}
+.tabs .glow{opacity:0;transition:opacity .2s}.tabs a[aria-current=page] .glow{opacity:1}
+.tabs .w1{stop-color:#fdedb8}.tabs .w2{stop-color:#fbc9a2;stop-opacity:.7}.tabs .w3{stop-color:#c47ff1;stop-opacity:.25}
 .toast{position:fixed;left:50%;bottom:calc(max(14px,calc(env(safe-area-inset-bottom) - 6px)) + 76px);transform:translate(-50%,20px);opacity:0;background:#26233a;color:#fff;border-radius:22px;padding:10px 10px 10px 18px;display:flex;align-items:center;gap:12px;font-size:15px;transition:.25s;pointer-events:none;z-index:15;white-space:nowrap}
 .toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 .toast button{color:#ffc58a;font-weight:600;min-height:36px;padding:0 8px}
@@ -518,13 +520,13 @@ $("sheetm").onclick=e=>{if(e.target.id==="sheetm")$("sheetm").hidden=true};
 $("shOk").onclick=()=>{$("sheetm").hidden=true;if(sheetCb)sheetCb()};
 
 /* ================= Shell ================= */
-/* tab icons: [outline, fill]. Drawn as outlines; the current tab takes the time-of-day accent on a glass capsule (fill is kept for a filled style later) */
+/* tab icons: [outline, fill]. Drawn as outlines; the current tab takes the time-of-day accent on a glass capsule, with a warm glow inside the icon */
 const ICON_TODAY=['<path d="M3 18h18M7 18a5 5 0 0 1 10 0M12 6.5V9M6.3 10.3l1.6 1.6M17.7 10.3l-1.6 1.6M8 21.5h8"/>','<path d="M7 18a5 5 0 0 1 10 0z"/>'];   // sun rising on the horizon
 const ICON_SET=['<path d="M4 7h9M18 7h2M4 17h3M12 17h8"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="9.5" cy="17" r="2.5"/>','<circle cx="15.5" cy="7" r="2.5"/><circle cx="9.5" cy="17" r="2.5"/>'];   // two sliders
-const tabIcon=([o])=>`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${o}</svg>`;
+const tabIcon=([o,f],v)=>`<svg viewBox="0 0 24 24" aria-hidden="true"><defs><radialGradient id="tw-${v}" cx=".5" cy=".75" r=".6"><stop class="w1" offset="0"/><stop class="w2" offset=".6"/><stop class="w3" offset="1"/></radialGradient></defs><g class="glow" fill="url(#tw-${v})">${f}</g><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${o}</g></svg>`;
 const TABBED=MODULES.filter(m=>m.tab);
 const VIEWS=["today",...TABBED.map(m=>m.id),"settings"];
-$("tabs").innerHTML=[["today","Today",ICON_TODAY],...TABBED.map(m=>[m.id,m.tab,m.icon]),["settings","Settings",ICON_SET]].map(([v,l,i])=>`<a href="#${v}" data-v="${v}">${tabIcon(i)}${esc(l)}</a>`).join("");
+$("tabs").innerHTML=[["today","Today",ICON_TODAY],...TABBED.map(m=>[m.id,m.tab,m.icon]),["settings","Settings",ICON_SET]].map(([v,l,i])=>`<a href="#${v}" data-v="${v}">${tabIcon(i,v)}${esc(l)}</a>`).join("");
 TABBED.forEach(m=>{const sec=document.createElement("section");sec.id="v-"+m.id;sec.className="view";sec.hidden=true;$("v-settings").before(sec);m.mount(sec)});
 $("modSettings").innerHTML=MODULES.map(m=>m.settings?m.settings():"").join("");
 MODULES.forEach(m=>m.bindSettings&&m.bindSettings());
