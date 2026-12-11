@@ -290,8 +290,9 @@ const devotional={
   ref(ds){const i=this.idx(ds);return i>=0&&i<DEV.length?DEV[i]:null},
   title(ds){const i=this.idx(ds);return nice(DEV[i],DEV[i+1],false)},
   isDone:ds=>!!(S.dev&&S.dev[ds]),
-  links(){return [S.showUtm!==false&&["My Utmost for His Highest","Oswald Chambers",`https://utmost.org/${S.utmEd||"modern-classic"}/today/`,"#f6ebe3","#8e5b3a","U"],
-    S.showTp!==false&&["Turning Point","David Jeremiah","https://www.davidjeremiah.org/magazine/daily-devotional","#e5eff5","#2f6f8f","T"]].filter(Boolean)},
+  links(){const nt=document.documentElement.classList.contains("night");   // darker badge colors at night
+    return [S.showUtm!==false&&["My Utmost for His Highest","Oswald Chambers",`https://utmost.org/${S.utmEd||"modern-classic"}/today/`,nt?"#3a2c27":"#f6ebe3",nt?"#f0b48c":"#8e5b3a","U"],
+    S.showTp!==false&&["Turning Point","David Jeremiah","https://www.davidjeremiah.org/magazine/daily-devotional",nt?"#1f3340":"#e5eff5",nt?"#8cc4e0":"#2f6f8f","T"]].filter(Boolean)},
   linkRows(){return this.links().map(([n,s,u,bg,fg,l])=>`<div class="it"><span class="badge" style="background:${bg};color:${fg}">${l}</span><a class="go" href="${esc(u)}" target="_blank" rel="noopener"><span class="t"><b>${esc(n)}</b><small>${esc(s)}</small></span>${CHEV}</a></div>`).join("")},
   todayCard(){const td=ymd(today()),ref=this.ref(td);
     const first=ref?rowHtml({act:"dev.toggle",data:`data-d="${td}"`,on:this.isDone(td),title:this.title(td),sub:"Today's Scripture",href:gateway(ref)}):"";
