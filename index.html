@@ -138,12 +138,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .stats{display:grid;gap:10px}
 .stat{display:flex;justify-content:space-between;gap:8px;font-size:15px;border-bottom:1px solid var(--line);padding-bottom:9px}
 .stat:last-child{border:0;padding:0}.stat span{color:var(--sub);white-space:nowrap}.stat strong{font-variant-numeric:tabular-nums;white-space:nowrap}
-.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
-.wk{display:grid;justify-items:center;gap:5px;font-size:12px;color:var(--sub);min-height:44px}
-.wk i{width:34px;height:34px;border-radius:50%;border:2px solid var(--ring);display:grid;place-content:center;font-style:normal;font-size:14px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;transition:background .2s}
-.wk.on i{background:var(--c);border-color:var(--c);color:#fff}
-.wk.td b{color:var(--c);font-weight:700}
-.wk:disabled{opacity:.3;cursor:default}
 .search{width:100%;min-height:42px;border-radius:12px;border:0;background:var(--fill);color:var(--ink);font-size:16px;font-family:inherit;padding:0 14px;margin:16px 0 4px}
 .sd{display:flex;justify-content:flex-end;margin:4px 4px 0}
 .sd button{color:var(--c);font-size:15px;font-weight:600;min-height:40px;padding:0 4px}
@@ -303,16 +297,13 @@ const devotional={
     return `<p class="lab dev"><i></i>Daily Devotional</p><div class="card dev">${first}${this.linkRows()}</div>`},
   st:{showDone:false,q:""},
   mount(sec){sec.innerHTML=`${skyHead("Devotional","Daily Schedule")}<div class="sheet"><div class="wrap dev">
-    <p class="lab"><i></i>This week</p><div class="card pad"><div class="week" id="dWeek"></div></div>
     <div id="dMore"><p class="lab"><i></i>More for today</p><div class="card" id="dLinks"></div></div>
     <input class="search" id="dQ" type="search" placeholder="Search books or dates" aria-label="Search devotional">
     <div class="sd"><button id="dSD"></button></div><div id="dList"></div></div></div>`;
     $("dQ").oninput=e=>{this.st.q=e.target.value.trim().toLowerCase();this.render()};
     $("dSD").onclick=()=>{this.st.showDone=!this.st.showDone;this.render()}},
   render(){const td=ymd(today()),{showDone,q}=this.st,n=Object.keys(S.dev||{}).length;
-    let w="";for(let k=6;k>=0;k--){const d=addDays(today(),-k),ds=ymd(d),has=!!this.ref(ds),on=this.isDone(ds);
-      w+=`<button class="wk${on?" on":""}${k===0?" td":""}" data-act="dev.toggle" data-d="${ds}" ${has?"":"disabled"} aria-label="${esc(fmt(d,{weekday:"long",month:"short",day:"numeric"}))}${on?", read":""}"><b>${esc(d.toLocaleDateString(undefined,{weekday:"narrow"}))}</b><i>${d.getDate()}</i></button>`}
-    $("dWeek").innerHTML=w;$("dLinks").innerHTML=this.linkRows();$("dMore").hidden=!this.links().length;
+    $("dLinks").innerHTML=this.linkRows();$("dMore").hidden=!this.links().length;
     $("dSD").textContent=showDone?"Hide completed":`Show completed (${n})`;$("dSD").hidden=!n;
     const groups={};
     DEV.forEach((ref,i)=>{const ds=this.date(i),d=this.isDone(ds),dt=parse(ds);if(d&&!showDone)return;
