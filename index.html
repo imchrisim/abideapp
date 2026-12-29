@@ -99,15 +99,16 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .c svg{width:14px;height:14px;opacity:0}
 .on .c{background:var(--c);border-color:var(--c)}.on .c svg{opacity:1}
 .c path{stroke-dasharray:14;stroke-dashoffset:0}
-.it .go{flex:1;display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;min-height:44px}
+.it .go,.row .go{flex:1;display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;min-height:44px}
 .it .t{flex:1;display:grid;gap:1px}.it .t b{font-size:17px;font-weight:600}.it .t small{font-size:13px;color:var(--sub)}
 .on .t b{color:var(--faint);text-decoration:line-through;text-decoration-thickness:1.5px}
+.it.sm{min-height:56px}.it.sm .t b{font-size:15px;font-weight:500}.bm+.it{border-top:1px solid var(--line)}
 .chev{width:9px;height:15px;color:var(--faint);flex:none}
 .badge{width:28px;height:28px;border-radius:50%;display:grid;place-content:center;font-weight:700;font-size:14px;flex:none}
 .prog{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--sub);padding:0 0 14px}
 .bar{flex:1;height:4px;border-radius:2px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;border-radius:2px;background:var(--c);transition:width .5s}
 .note{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;color:var(--c);background:color-mix(in srgb,var(--c) 10%,transparent);border-radius:10px;padding:6px 12px;margin:0 0 12px}
-.note button{font-weight:600;min-height:36px;white-space:nowrap}
+.note button{font-weight:600;min-height:36px;white-space:nowrap}.note button.q{font-weight:500}
 .bm{display:flex;align-items:center;gap:10px;min-height:48px;padding:4px 0 10px;flex-wrap:wrap}
 .bm svg{width:14px;height:17px;flex:none}
 .bmb{display:flex;align-items:center;gap:8px;color:var(--c);font-size:15px;font-weight:600;min-height:40px}
@@ -146,6 +147,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .row .t{flex:1;display:grid;gap:1px}.row .t b{font-weight:500;font-size:17px}.row .t small{font-size:13px;color:var(--sub)}
 .row.on .t b{color:var(--faint)}
 .row.cur .t small{color:var(--c);font-weight:600}
+.row .t .bmk{display:flex;align-items:center;gap:6px;color:var(--c);font-weight:600}.bmk svg{width:9px;height:11px;flex:none}
 .empty{padding:26px 0;text-align:center;color:var(--sub)}
 </style>
 
@@ -263,7 +265,7 @@ function nice(ref,next,allowBookChange){
   const b=c1===c2&&book==="Psalms"?"Psalm":book;
   return c1===c2?`${b} ${c1}`:`${b} ${c1}–${c2}`}
 /* row with tap-to-check circle + tap-to-open passage */
-const rowHtml=({act,data,on,title,sub,href,id})=>`<div class="it${on?" on":""}"${id?` id="${id}"`:""}><button class="ck" data-act="${act}" ${data} aria-pressed="${on}" aria-label="${on?"Mark unread":"Mark read"}: ${esc(title)}"><span class="c">${CHECK}</span></button><a class="go" href="${esc(href)}" target="_blank" rel="noopener"><span class="t"><b>${esc(title)}</b><small>${esc(sub)}</small></span>${CHEV}</a></div>`;
+const rowHtml=({act,data,on,title,sub,href,id,cls})=>`<div class="it${on?" on":""}${cls?" "+cls:""}"${id?` id="${id}"`:""}><button class="ck" data-act="${act}" ${data} aria-pressed="${on}" aria-label="${on?"Mark unread":"Mark read"}: ${esc(title)}"><span class="c">${CHECK}</span></button><a class="go" href="${esc(href)}" target="_blank" rel="noopener"><span class="t"><b>${esc(title)}</b><small>${esc(sub)}</small></span>${CHEV}</a></div>`;
 const RM=matchMedia("(prefers-reduced-motion: reduce)");
 function checkOut(el,done){if(RM.matches){done();return}
   el.classList.add("checking");el.style.pointerEvents="none";
@@ -391,10 +393,14 @@ const bible={
   count(){let n=0;for(let i=1;i<=this.N();i++)if(this.isDone(i))n++;return n},
   readFrac:()=>Object.keys(S.done).filter(k=>+k>=1&&+k<=R).length/R,
   nextUnread(){for(let i=1;i<=this.N();i++)if(!this.isDone(i))return i;return 0},
+  /* the plan's own current day: the calendar day, or the next unread day in "My own pace" */
   focus(){const N=this.N();if(S.mode==="pace")return this.nextUnread()||N;return Math.min(Math.max(this.calDay(),1),N)},
+  /* the day Today leads with: the bookmarked day, else the first missed day, else the plan's current day */
+  lead(){return this.bmDay()||this.missed()[0]||this.focus()},
   missed(){const m=[];if(S.mode==="cal")for(let k=1;k<Math.min(this.calDay(),this.N()+1);k++)if(!this.isDone(k))m.push(k);return m},
   partial(i){const p=this.partDone(i),k=R/this.N();return p&&p<k?`${p} of ${k} read · `:""},
-  /* "where I left off" bookmark: S.bm={k,b,c,v}; k = the reading numbers of the plan day it belongs to */
+  /* "where I left off" bookmark: S.bm={k,b,c,v}; k = the reading numbers of the plan day it belongs to.
+     It stays until that day is checked off, or it is moved or cleared. */
   dayKey(i){return this.parts(i).join(",")},
   chapters(i){const out=[];const add=(b,c)=>{const l=out[out.length-1];if(!l||l.b!==b||l.c!==c)out.push({b,c})};
     for(const r of this.parts(i)){const ref=PLAN[r-1];
@@ -403,25 +409,35 @@ const bible={
       const b1=m[1],b2=m[3]||m[1],s=+m[2],e=+m[4];
       if(b1===b2)for(let c=s;c<=e;c++)add(b1,c);else{for(let c=s;c<=CH[b1];c++)add(b1,c);for(let c=1;c<=e;c++)add(b2,c)}}
     return out},
-  bmFor(i){const b=S.bm;return b&&b.k===this.dayKey(i)?b:null},
+  /* unread plan day holding the bookmark (0 = none). Looked up by reading number, so it survives a plan-length switch */
+  bmDay(){const b=S.bm;if(!b||!b.k)return 0;const k=R/this.N(),rs=String(b.k).split(",").map(Number).filter(r=>r>=1&&r<=R);
+    return [...new Set(rs.map(r=>Math.ceil(r/k)))].find(i=>!this.isDone(i)&&this.chapters(i).some(x=>x.b===b.b&&x.c===b.c))||0},
+  bmFor(i){return this.bmDay()===i?S.bm:null},
+  /* days offered in the bookmark picker: the one Today leads with, the first unread, and the plan's current day */
+  bmDays(i){return [...new Set([i,this.nextUnread(),this.focus()])].filter(d=>d&&!this.isDone(d)).sort((a,b)=>a-b)},
   bmLabel:b=>`${b.b==="Psalms"?"Psalm":b.b} ${b.c}${b.v?":"+b.v:""}`,
   /* link from the bookmarked chapter to the end of the day's reading (the verse shows on the label) */
   bmLink(i,b){const ch=this.chapters(i),j=ch.findIndex(x=>x.b===b.b&&x.c===b.c);if(j<0)return gateway(`${b.b} ${b.c}`);
     const rest=ch.slice(j),segs=[];for(const x of rest){const l=segs[segs.length-1];if(l&&l.b===x.b)l.e=x.c;else segs.push({b:x.b,s:x.c,e:x.c})}
     return gateway(segs.map(g=>g.s===g.e?`${g.b} ${g.s}`:`${g.b} ${g.s}-${g.e}`).join("; "))},
   bmHtml(i){if(this.isDone(i))return "";const b=this.bmFor(i);
-    if(this.st.bmEdit){const ch=this.chapters(i),cur=b?`${b.b}|${b.c}`:"";
-      return `<div class="bm"><select id="bmCh" aria-label="Chapter">${ch.map(x=>`<option value="${esc(x.b+"|"+x.c)}"${x.b+"|"+x.c===cur?" selected":""}>${esc(this.bmLabel(x))}</option>`).join("")}</select>
+    if(this.st.bmEdit){const ds=this.bmDays(i),cur=b?`${i}|${b.b}|${b.c}`:`${i}|`;let hit=false;
+      const opts=d=>this.chapters(d).map(x=>{const v=`${d}|${x.b}|${x.c}`,on=!hit&&(b?v===cur:v.startsWith(cur));if(on)hit=true;
+        return `<option value="${esc(v)}"${on?" selected":""}>${esc(this.bmLabel(x))}</option>`}).join("");
+      return `<div class="bm"><select id="bmCh" aria-label="Chapter">${ds.length>1?ds.map(d=>`<optgroup label="Day ${d}">${opts(d)}</optgroup>`).join(""):opts(i)}</select>
         <input id="bmV" inputmode="numeric" pattern="[0-9]*" placeholder="Verse" aria-label="Verse (optional)" value="${b&&b.v?esc(b.v):""}">
         <span class="bma">${b?`<button class="lnk" data-act="bible.bmClear" style="margin-right:auto">Clear</button>`:""}<button class="lnk" data-act="bible.bmCancel">Cancel</button><button class="sv" data-act="bible.bmSave">Save</button></span></div>`}
     if(b)return `<div class="bm"><a class="bml" href="${esc(this.bmLink(i,b))}" target="_blank" rel="noopener">${BM_ICON}<span><small>Left off at</small><b>${esc(this.bmLabel(b))}</b></span><em>Resume</em></a><button class="lnk" data-act="bible.bmEdit">Change</button></div>`;
     return `<div class="bm"><button class="bmb" data-act="bible.bmEdit">${BM_ICON}Mark where I left off</button></div>`},
-  todayCard(){const N=this.N(),i=this.focus(),n=this.count(),miss=this.missed(),cd=this.calDay();
-    const sub=n===N?"Plan complete":(S.mode==="cal"&&cd<1)?`Starts ${fmt(this.dateOf(1))}`:`${this.partial(i)}Day ${i} of ${N}`;
+  todayCard(){const N=this.N(),i=this.lead(),n=this.count(),miss=this.missed(),cd=this.calDay(),cal=S.mode==="cal",f=this.focus();
+    const behind=cal&&i<cd&&!this.isDone(i),row=(d,sub,cls)=>rowHtml({act:"bible.toggle",data:`data-i="${d}"`,on:this.isDone(d),title:this.name(d),sub,href:this.link(d),cls});
+    const sub=n===N?"Plan complete":(cal&&cd<1&&i===1)?`Starts ${fmt(this.dateOf(1))}`:this.partial(i)+(behind&&!this.bmFor(i)?`Next unread · Day ${i}`:`Day ${i} of ${N}`);
     return `<p class="lab bib"><i></i>${this.title}</p><div class="card bib">
-      ${rowHtml({act:"bible.toggle",data:`data-i="${i}"`,on:this.isDone(i),title:this.name(i),sub,href:this.link(i)})}
+      ${row(i,sub)}
       ${n===N?"":this.bmHtml(i)}
-      ${miss.length?`<div class="note"><span>Day ${miss[0]}${miss.length>1?` and ${miss.length-1} more`:""} still open</span><button data-act="bible.missed">Show</button></div>`:""}
+      ${cal&&i!==f&&cd>=1&&cd<=N?row(f,`${this.partial(f)}Today · Day ${f}`,"sm"):""}
+      ${behind?`<div class="note"><button class="q" data-act="bible.missed">See open days</button><button data-act="bible.pickUp">Pick up from here</button></div>`
+        :miss.length?`<div class="note"><span>Earlier days are still open</span><button data-act="bible.missed">Show</button></div>`:""}
       <div class="prog"><div class="bar"><i style="width:${(this.readFrac()*100).toFixed(1)}%"></i></div><span>Genesis → Revelation</span></div></div>`},
   st:{showDone:false,q:"",bmEdit:false},
   mount(sec){sec.innerHTML=`${skyHead("Bible Reading","","bSub")}<div class="sheet"><div class="wrap bib">
@@ -431,9 +447,9 @@ const bible={
     <div class="sd"><button id="bSD"></button></div><div id="bList"></div></div></div>`;
     $("bQ").oninput=e=>{this.st.q=e.target.value.trim().toLowerCase();this.render()};
     $("bSD").onclick=()=>{this.st.showDone=!this.st.showDone;this.render()}},
-  render(){const N=this.N(),n=this.count(),cd=this.calDay(),cur=this.focus(),{showDone,q}=this.st,f=this.readFrac();
+  render(){const N=this.N(),n=this.count(),cd=this.calDay(),cur=this.focus(),bmd=this.bmDay(),{showDone,q}=this.st,f=this.readFrac();
     $("bSub").textContent=`${this.title} · started ${fmt(parse(S.start),{month:"short",day:"numeric"})}`;
-    $("bRing").style.strokeDashoffset=326.7*(1-f);const bk=n===N?"Done":this.book(cur);$("bPct").textContent=bk;$("bPct").style.fontSize=bk.length>9?"15px":bk.length>6?"18px":"22px";$("bOf").textContent=n===N?"":"now reading";
+    $("bRing").style.strokeDashoffset=326.7*(1-f);const bk=n===N?"Done":this.book(this.lead());$("bPct").textContent=bk;$("bPct").style.fontSize=bk.length>9?"15px":bk.length>6?"18px":"22px";$("bOf").textContent=n===N?"":"now reading";
     $("bDay").textContent=cd<1?`Starts in ${1-cd}d`:cd>N?"Finished":`${cd} of ${N}`;$("bLeft").textContent=(N-n)+(N-n===1?" day":" days");
     let beh=0;for(let k=1;k<Math.min(cd,N+1);k++)if(!this.isDone(k))beh++;
     const bb=$("bBehind");bb.textContent=n===N?"Done":beh?`${beh} ${beh===1?"day":"days"}`:"On track";bb.style.color=beh?"var(--c)":"";
@@ -443,16 +459,16 @@ const bible={
     for(let i=1;i<=N;i++){const d=this.isDone(i);if(d&&!showDone)continue;
       const ti=this.name(i),refs=this.parts(i).map(r=>PLAN[r-1].toLowerCase()).join(" ");
       if(q&&!(refs.includes(q)||ti.toLowerCase().includes(q)||String(i)===q))continue;
-      sec[this.parts(i)[0]<=OT_END?"Old Testament":"New Testament"].push(`<button class="row${d?" on":""}${i===cur?" cur":""}" data-act="bible.toggle" data-i="${i}" id="bd${i}" aria-pressed="${d}"><span class="c">${CHECK}</span><span class="t"><b>${esc(ti)}</b><small>Day ${i} · ${i===cur?"Today · ":""}${d?"":this.partial(i)}${esc(fmt(this.dateOf(i)))}</small></span></button>`)}
+      sec[this.parts(i)[0]<=OT_END?"Old Testament":"New Testament"].push(`<div class="row${d?" on":""}${i===cur?" cur":""}" id="bd${i}"><button class="ck" data-act="bible.toggle" data-i="${i}" aria-pressed="${d}" aria-label="${d?"Mark unread":"Mark read"}: ${esc(ti)}"><span class="c">${CHECK}</span></button><a class="go" href="${esc(this.link(i))}" target="_blank" rel="noopener"><span class="t"><b>${esc(ti)}</b><small>Day ${i} · ${i===cur?"Today · ":""}${d?"":this.partial(i)}${esc(fmt(this.dateOf(i)))}</small>${i===bmd?`<small class="bmk">${BM_ICON}Left off at ${esc(this.bmLabel(S.bm))}</small>`:""}</span>${CHEV}</a></div>`)}
     let h="";for(const name in sec)if(sec[name].length)h+=`<p class="lab"><i></i>${name}</p><div class="card">${sec[name].join("")}</div>`;
     $("bList").innerHTML=h||`<div class="card"><div class="empty">${q?"Nothing matches.":"All caught up."}</div></div>`},
-  onShow(){if(!this.st.q){const el=$("bd"+this.focus());if(el)el.scrollIntoView({block:"center"})}},
+  onShow(){if(!this.st.q){const el=$("bd"+this.lead());if(el)el.scrollIntoView({block:"center"})}},
   settings:()=>`<p class="lab bib"><i></i>Bible Reading</p><div class="card">
     <label class="set"><span>Plan length</span><select id="bPlan"><option value="180">180 days</option><option value="90">90 days</option><option value="60">60 days</option></select></label>
     <label class="set"><span>Start date</span><input type="date" id="bStart"></label>
     <label class="set"><span>Today's reading</span><select id="bMode"><option value="cal">Follow calendar</option><option value="pace">My own pace</option></select></label>
     <div class="set btn"><button id="bCatch">Mark all past days as read</button></div></div>
-    <p class="foot">All three plans use the same readings in the same order: 1 a day for 180 days, 2 a day for 90, 3 a day for 60. Your checks carry over when you switch. “Follow calendar” shows the day matching your start date. “My own pace” always shows your next unread day.</p>`,
+    <p class="foot">All three plans use the same readings in the same order: 1 a day for 180 days, 2 a day for 90, 3 a day for 60. Your checks carry over when you switch. “Follow calendar” goes by your start date, and starts with where you left off when you miss days. “My own pace” always shows your next unread day.</p>`,
   bindSettings(){
     $("bPlan").onchange=e=>{S.plan=+e.target.value;save();renderAll();
       const nu=this.nextUnread(),cd=this.calDay();
@@ -469,16 +485,20 @@ const bible={
   actions:{
     toggle(el){const i=+el.dataset.i,was=bible.isDone(i),ps=bible.parts(i),old=Object.fromEntries(ps.map(r=>[r,S.done[r]]));
       const restore=()=>{for(const r of ps){if(old[r])S.done[r]=old[r];else delete S.done[r]}};
-      const oldBm=S.bm;
-      const go=()=>{for(const r of ps){if(was)delete S.done[r];else if(!S.done[r])S.done[r]=ymd(today())}
-        if(!was&&bible.bmFor(i)){S.bm=null;bible.st.bmEdit=false}save();renderAll();
+      const oldBm=S.bm,row=el.closest(".row");
+      const go=()=>{const marked=!was&&!!bible.bmFor(i);for(const r of ps){if(was)delete S.done[r];else if(!S.done[r])S.done[r]=ymd(today())}
+        if(marked){S.bm=null;bible.st.bmEdit=false}save();renderAll();
         toast(was?`Day ${i} marked unread`:`Day ${i} read`,()=>{restore();S.bm=oldBm})};
-      if(!was&&el.classList.contains("row")&&!bible.st.showDone)checkOut(el,go);else if(!was&&el.classList.contains("ck"))popCheck(el,go);else go()},
+      if(!was&&row&&!bible.st.showDone)checkOut(row,go);else if(!was&&el.classList.contains("ck"))popCheck(el,go);else go()},
     bmEdit(){bible.st.bmEdit=true;renderToday();const s=$("bmCh");if(s)s.focus()},
     bmCancel(){bible.st.bmEdit=false;renderToday()},
-    bmSave(){const[b,c]=$("bmCh").value.split("|"),v=$("bmV").value.replace(/\D/g,"");
-      S.bm={k:bible.dayKey(bible.focus()),b,c:+c,v};bible.st.bmEdit=false;save();renderAll();toast(`Bookmarked ${bible.bmLabel(S.bm)}`)},
+    bmSave(){const[d,b,c]=$("bmCh").value.split("|"),v=$("bmV").value.replace(/\D/g,""),old=S.bm;
+      S.bm={k:bible.dayKey(+d),b,c:+c,v};bible.st.bmEdit=false;save();renderAll();toast(`Bookmarked ${bible.bmLabel(S.bm)}`,()=>{S.bm=old})},
     bmClear(){const old=S.bm;S.bm=null;bible.st.bmEdit=false;save();renderAll();toast("Bookmark cleared",()=>{S.bm=old})},
+    /* move the start date so today is the day Today leads with */
+    pickUp(){const i=bible.lead(),old=S.start,ns=addDays(today(),-(i-1)),o={month:"short",day:"numeric"},early=bible.missed().some(d=>d<i);
+      ask("Pick up from here?",`Today becomes day ${i}, and the plan ends ${fmt(addDays(ns,bible.N()-1),o)} instead of ${fmt(bible.dateOf(bible.N()),o)}. Everything you've checked off stays.${early?` Open days before day ${i} stay open.`:""}`,
+        "Move Start Date",()=>{S.start=ymd(ns);save();renderAll();toast(`Today is now day ${i}`,()=>{S.start=old})})},
     missed(){bible.st.showDone=false;bible.st.q="";$("bQ").value="";if(location.hash==="#bible")route();else location.hash="bible"}}
 };
 
