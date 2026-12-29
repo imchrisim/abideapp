@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lora:ital@1&family=Cormorant+Garamond:ital,wght@1,500&family=EB+Garamond:ital@1&family=Crimson+Text:ital@1&family=Playfair+Display:ital@1&family=Libre+Baskerville:ital@1&display=swap" rel="stylesheet">
 <title>Abide</title>
-<meta name="claude:search" content="Abide is a daily tracker for spiritual habits: a verse you paste in yourself, set in an elegant italic serif, a daily devotional schedule with links to outside devotionals, a daily psalm, and a read-through-the-Bible plan in 180, 90 or 60 days. The Today screen has a sky header that changes with the time of day, from dawn to night. Check off each reading and sync across devices.">
+<meta name="claude:search" content="Abide is a daily tracker for spiritual habits: a verse you paste in yourself, set in an elegant italic serif, a daily devotional schedule with links to outside devotionals, a daily psalm, a read-through-the-Bible plan in 180, 90 or 60 days, and Scripture memory for any passage from one verse to a whole book. The Today screen has a sky header that changes with the time of day, from dawn to night. Check off each reading and sync across devices.">
 <style>
 /* VOICE: calm, warm, gentle — a morning companion, no scorekeeping
    IDEA: the light of the day; the sky above Today follows the clock (morning, afternoon, evening, night)
@@ -203,11 +203,65 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .toast button{color:#ffc58a;font-weight:600;min-height:40px;padding:0 8px}
 </style>
 
+<!-- Scripture Memory, and the Settings gear -->
+<style>
+:root{--mem:#9a4fb5}:root.night{--mem:#cf98e6}.mem{--c:var(--mem)}
+.gear,.back{position:absolute;z-index:3;top:calc(env(safe-area-inset-top) + 8px);min-height:44px;color:#fff;text-decoration:none}
+.gear{right:8px;width:44px;display:grid;place-content:center}.gear svg{width:24px;height:24px}
+.back{left:8px;display:flex;align-items:center;gap:6px;padding:0 10px;font-size:var(--t4);font-weight:500}.gear[hidden],.back[hidden]{display:none}
+.gap{height:16px}.gap2{height:20px;flex:none}
+.big{font-size:var(--t2);font-weight:600;line-height:26px;margin:0 0 4px}.p{font-size:var(--t4);line-height:22px;color:var(--sub);margin:0 0 16px}
+.inp{width:100%;min-height:52px;border:0;border-radius:14px;background:var(--fill);font:inherit;font-size:var(--t2);font-weight:500;color:var(--ink);padding:0 16px}
+.inp::placeholder{font-size:var(--t3);font-weight:400}
+.num{width:84px;min-height:40px;border:0;border-radius:8px;background:var(--fill);color:var(--acc);font:inherit;text-align:right;padding:0 12px}
+.ro{color:var(--sub);font-size:var(--t3);padding:8px;font-variant-numeric:tabular-nums}
+.hit{display:flex;align-items:center;gap:8px;font-size:var(--t4);color:var(--c);font-weight:600;margin:12px 4px 0}.card>.hit:first-child{margin-top:0;margin-bottom:4px}.hit .c{flex:none;width:20px;height:20px;background:var(--c);border-color:var(--c)}.hit .c svg{opacity:1;width:11px}
+.merr{font-size:var(--t4);line-height:20px;color:var(--red);margin:12px 4px 0}.merr:empty{display:none}
+.cta{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;border-radius:16px;background:var(--c);color:#fff;font-weight:600;font-size:var(--t3);text-decoration:none;text-align:center}
+:root.night .cta{color:#1a1036}.cta.alt,:root.night .cta.alt{background:color-mix(in srgb,var(--c) 15%,var(--card));color:var(--c)}.cta+.cta{margin-top:8px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--fill);border-radius:10px;padding:2px}.seg button{min-width:44px;min-height:40px;border-radius:8px;font-size:var(--t4)}.seg .on{background:var(--card);font-weight:600;box-shadow:0 1px 3px rgba(40,20,90,.16)}
+.how{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:12px}.how li{display:grid;grid-template-columns:28px 1fr;gap:12px;font-size:var(--t4);line-height:22px;padding-top:3px}.how i{width:28px;height:28px;margin-top:-3px;border-radius:50%;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c);font-style:normal;font-weight:600;display:grid;place-content:center;font-size:var(--t5)}
+.mpaste{display:block;width:100%;min-height:76px;border:0;border-radius:14px;background:var(--fill);color:var(--ink);font:inherit;font-size:16px;line-height:1.45;padding:12px 14px;margin:0 0 12px;resize:vertical}
+.vl{display:grid;grid-template-columns:auto 1fr;gap:12px;width:100%;text-align:left;padding:12px 0;font-size:var(--t4);line-height:22px}.vl+.vl{border-top:1px solid var(--line)}.vl b{color:var(--c);font-size:var(--t5);min-width:18px}.vl.miss span{color:var(--red)}
+.chh{font-size:var(--t5);font-weight:600;color:var(--sub);margin:0;padding:16px 0 4px}
+.lk2{margin-left:auto;color:var(--mem);font-weight:600;min-height:32px;margin-block:-8px}.lnk{color:var(--c);font-weight:600;min-height:40px;padding:0 4px}
+.mdraft{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:8px}.mdraft b{font-size:var(--t3);font-weight:600}.mdraft small{grid-row:2;font-size:var(--t5);color:var(--sub)}.mdraft span{grid-row:1/3;grid-column:2;display:flex;gap:12px;font-size:var(--t4)}
+.set.btn.mm button{color:var(--c)}
+/* progress */
+.trk{display:grid;grid-template-columns:1fr 1fr;gap:6px}.trk>span{display:block}.trk .b{display:block;height:10px;border-radius:5px;background:color-mix(in srgb,var(--c) 15%,transparent);overflow:hidden}.trk .b i{display:block;height:100%;border-radius:5px;background:var(--c);transition:width .5s}
+.trk b{display:block;font-size:var(--t4);font-weight:600;margin-top:8px;line-height:20px}.trk small{display:block;font-size:var(--t5);color:var(--sub);line-height:18px}.trk .off b{color:var(--sub);font-weight:500}
+.card.pc{display:block;width:100%;text-align:left;padding:14px 16px}.card.pc+.card.pc{margin-top:8px}.pc .hd{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.pc .hd b{font-size:var(--t3);font-weight:600}.pc .hd span{font-size:var(--t5);color:var(--sub);text-align:right}.pc .hd .ok{color:var(--c);font-weight:600}.pc .trk{margin-top:10px}.pc .trk .b{height:8px}.pc .trk b{font-size:var(--t5);font-weight:500;margin-top:6px}
+.tl{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.tl button{min-height:44px;border-radius:12px;font-size:var(--t4);font-weight:600;background:color-mix(in srgb,var(--c) 9%,transparent);color:var(--sub)}.tl .d{background:var(--c);color:#fff}:root.night .tl .d{color:#1a1036}.tl .n{background:var(--card);box-shadow:inset 0 0 0 2.5px var(--c);color:var(--c)}
+.cr{display:grid;grid-template-columns:16px 1fr;gap:10px;align-items:center;min-height:26px;width:100%;text-align:left}.cr b{font-size:var(--t5);color:var(--sub);font-weight:600}.cr span{display:grid;gap:2px}.cr i{height:15px;border-radius:2.5px;background:color-mix(in srgb,var(--c) 15%,transparent)}.cr .d{background:var(--c)}.cr .n{background:var(--card);box-shadow:inset 0 0 0 2px var(--c)}
+.key{display:flex;gap:16px;font-size:var(--t5);color:var(--sub);margin:12px 0 0}.key span{display:flex;align-items:center;gap:6px}.key i{width:12px;height:12px;border-radius:3.5px;background:color-mix(in srgb,var(--c) 15%,transparent)}.key .d{background:var(--c)}.key .n{background:none;box-shadow:inset 0 0 0 2px var(--c)}
+.stp{display:grid;grid-template-columns:1fr auto;gap:8px;font-size:var(--t4);line-height:20px;padding:8px 0}.stp:first-child{padding-top:0}.stp span{color:var(--sub)}.stp+.stp{border-top:1px solid var(--line)}
+/* the daily session */
+.insess,.insess body{overflow:hidden}
+.sess{overflow:hidden;position:fixed;inset:0;z-index:25;display:flex;flex-direction:column;background:var(--page);background-image:var(--skyg);padding:calc(env(safe-area-inset-top) + 8px) max(16px,calc(50% - 280px)) calc(env(safe-area-inset-bottom) + 16px);color:#fff;outline:0;animation:fade .2s ease-out}
+.sess header{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center;font-size:var(--t4);font-weight:600;flex:none}.sess header button{width:44px;height:44px;display:grid;place-content:center}.sess header svg{width:22px;height:22px}
+.sess h2{font-size:var(--t1);line-height:32px;font-weight:600;letter-spacing:-.015em;text-align:center;margin:12px 0 4px;flex:none}.sess .do{text-align:center;font-size:var(--t4);line-height:22px;margin:0 0 16px;flex:none}
+.pg{flex:1;min-height:0;background:rgba(255,255,255,.93);color:#1d1b26;border-radius:28px;display:flex;flex-direction:column;padding:20px 24px 12px;box-shadow:0 20px 50px rgba(50,30,120,.22),inset 0 1px 0 #fff}
+:root.night .pg{background:rgba(30,28,72,.92);color:#f1efff;box-shadow:inset 0 1px 0 rgba(225,215,255,.16)}
+.pg .n{font-size:var(--t4);font-weight:600;color:var(--mem);text-align:center;margin:0 0 8px;flex:none}
+.pg .tx{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;display:grid;align-content:safe center;font-family:var(--vf,Lora),ui-serif,"New York",Georgia,serif;font-style:italic;font-weight:var(--vw,400);font-size:calc(23px * var(--vs,1));line-height:1.55;text-align:center}
+.pg .tx.small{font-size:calc(17px * var(--vs,1));text-align:left;align-content:start;line-height:1.6}.vv{display:block}.vv+.vv{margin-top:9px}.vv sup{font-family:-apple-system,system-ui,sans-serif;font-style:normal;font-size:11px;font-weight:600;color:var(--mem);margin-right:5px;line-height:0}
+[data-w]{cursor:pointer;border-radius:5px}.mk{background:color-mix(in srgb,var(--mem) 24%,transparent);box-shadow:0 0 0 2px color-mix(in srgb,var(--mem) 24%,transparent)}
+.hid{flex:1;display:grid;place-content:center;justify-items:center;gap:6px;text-align:center;color:#6b6789;font-size:var(--t4);line-height:22px}.hid b{color:#1d1b26;font-size:var(--t2);font-weight:600}:root.night .hid{color:#aeabd6}:root.night .hid b{color:#f1efff}
+.pk{align-self:center;min-height:44px;color:var(--mem);font-weight:600;font-size:var(--t4);padding:0 20px;flex:none}
+.cnt{margin:14px 0 12px;flex:none;text-align:center}.cnt p{margin:0 0 8px;font-size:var(--t3);font-weight:500;line-height:34px}.cnt b{display:inline-block;font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;vertical-align:-3px;margin-right:2px}.cnt.bump b{animation:pop .28s ease-out}
+.cbar{display:block;height:10px;border-radius:5px;background:rgba(255,255,255,.32);overflow:hidden}.cbar i{display:block;height:100%;border-radius:5px;background:#fff}
+.well{display:grid;justify-items:center;flex:none;margin:8px 0 4px}.well .c{width:56px;height:56px;background:var(--mem);border-color:var(--mem);animation:pop .4s ease-out}.well .c svg{opacity:1;width:28px;height:28px}:root.night .well .c path{stroke:#1a1036}
+.conf{position:absolute;left:50%;top:44%;width:0;height:0;pointer-events:none;z-index:3}.conf i{position:absolute;width:9px;height:9px;border-radius:2px;opacity:0;animation:conf 1.9s cubic-bezier(.15,.7,.35,1) var(--d) both}
+@keyframes conf{0%{opacity:1;transform:translate(0,0) scale(.4)}35%{opacity:1;transform:translate(var(--x),var(--y)) rotate(calc(var(--r)*.5)) scale(1)}100%{opacity:0;transform:translate(calc(var(--x)*1.15),calc(var(--y) + 260px)) rotate(var(--r)) scale(.9)}}
+.said{min-height:56px;border-radius:18px;background:#fff;color:#5b2a72;font-weight:600;font-size:var(--t3);width:100%;flex:none}.said:active{transform:scale(.985)}:root.night .said{background:#cf98e6;color:#1a1036}
+@media (max-height:700px){.sess h2{margin-top:0}.cnt{margin:10px 0 8px}.pg .tx{font-size:calc(20px * var(--vs,1))}}
+</style>
+
 <div class="splash" id="splash" aria-hidden="true"><img src="icon-512.png" alt=""><b>Abide</b><em class="hand">Abide in me, and I in you.</em></div>
 <div class="skybg"><div class="deco"></div></div>
 <div class="sbar" id="sbar"><span id="sbarT"></span></div>
 <section id="v-today" class="view">
-  <header class="sky" id="sky">
+  <header class="sky" id="sky"><a class="gear" id="gear" href="#settings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.1"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-2.8 1.17V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 7.2 19.7l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0-1.17-2.8H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.3 7.2l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 2.8-1.17V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 2.8 1.17l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0 1.17 2.8H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></a>
         <div class="in">
       <p class="dt" id="tDate"></p>
       <h1 id="hello">Good morning</h1>
@@ -218,7 +272,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 </section>
 <!-- module pages inserted here -->
 <section id="v-settings" class="view" hidden>
-  <header class="sky mini"><div class="in"><p class="dt">Abide</p><h1>Settings</h1></div></header>
+  <header class="sky mini"><a class="back" id="setBack" href="#today"><svg width="9" height="15" viewBox="0 0 9 15" aria-hidden="true"><path d="M7.5 1.5l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Today</a><div class="in"><p class="dt">Abide</p><h1>Settings</h1></div></header>
   <div class="sheet"><div class="wrap">
     <p class="lab">General</p>
     <div class="card"><label class="set"><span>Bible version</span><select id="ver"><option>ESV</option><option>NIV</option><option>KJV</option><option>NKJV</option><option>NLT</option><option>CSB</option><option>NASB</option></select></label></div>
@@ -512,7 +566,358 @@ const bible={
     missed(){bible.st.showDone=false;bible.st.q="";$("bQ").value="";if(location.hash==="#bible")route();else location.hash="bible"}}
 };
 
-const MODULES=[psalm,devotional,bible];   // order on Today. Future: add a prayer-list module here.
+/* ---------- Scripture Memory (Andrew Davis's method; any passage from one verse to a whole book) ----------
+   Each day: yesterday's verse 10 times, everything learned so far once, then the new verse read 10 times and said 10 times.
+   Once every verse is learned, the whole passage is recited daily for 100 days.
+   Days are counted when they are done, so a missed day simply moves the end back. The feature is off until it's turned on in Settings.
+   S.mem = [{id, r:{b,c1,v1,c2,v2}, ver, pace, v:[{c,v,t,w?}], n, p, days, st, last, began, learned, doneOn, ses?, prev?}]
+     start = first day (the end date always follows from it),
+     n = verses learned, p = how many of those came last time, days = days recited, st = "learn" | "keep" | "done",
+     w = words marked as missed, ses = place in today's session, prev = snapshot for unchecking today */
+const MEM_DAYS=100,MEM_VERS=["ESV","NIV","KJV","NKJV","NLT","CSB","NASB"];
+const BK="Genesis,Exodus,Leviticus,Numbers,Deuteronomy,Joshua,Judges,Ruth,1 Samuel,2 Samuel,1 Kings,2 Kings,1 Chronicles,2 Chronicles,Ezra,Nehemiah,Esther,Job,Psalms,Proverbs,Ecclesiastes,Song of Solomon,Isaiah,Jeremiah,Lamentations,Ezekiel,Daniel,Hosea,Joel,Amos,Obadiah,Jonah,Micah,Nahum,Habakkuk,Zephaniah,Haggai,Zechariah,Malachi,Matthew,Mark,Luke,John,Acts,Romans,1 Corinthians,2 Corinthians,Galatians,Ephesians,Philippians,Colossians,1 Thessalonians,2 Thessalonians,1 Timothy,2 Timothy,Titus,Philemon,Hebrews,James,1 Peter,2 Peter,1 John,2 John,3 John,Jude,Revelation".split(",");
+/* verses in every chapter (ESV numbering), one book per "|" */
+const VC="31,25,24,26,32,22,24,22,29,32,32,20,18,24,21,16,27,33,38,18,34,24,20,67,34,35,46,22,35,43,55,32,20,31,29,43,36,30,23,23,57,38,34,34,28,34,31,22,33,26|22,25,22,31,23,30,25,32,35,29,10,51,22,31,27,36,16,27,25,26,36,31,33,18,40,37,21,43,46,38,18,35,23,35,35,38,29,31,43,38|17,16,17,35,19,30,38,36,24,20,47,8,59,57,33,34,16,30,37,27,24,33,44,23,55,46,34|54,34,51,49,31,27,89,26,23,36,35,16,33,45,41,50,13,32,22,29,35,41,30,25,18,65,23,31,40,16,54,42,56,29,34,13|46,37,29,49,33,25,26,20,29,22,32,32,18,29,23,22,20,22,21,20,23,30,25,22,19,19,26,68,29,20,30,52,29,12|18,24,17,24,15,27,26,35,27,43,23,24,33,15,63,10,18,28,51,9,45,34,16,33|36,23,31,24,31,40,25,35,57,18,40,15,25,20,20,31,13,31,30,48,25|22,23,18,22|28,36,21,22,12,21,17,22,27,27,15,25,23,52,35,23,58,30,24,42,15,23,29,22,44,25,12,25,11,31,13|27,32,39,12,25,23,29,18,13,19,27,31,39,33,37,23,29,33,43,26,22,51,39,25|53,46,28,34,18,38,51,66,28,29,43,33,34,31,34,34,24,46,21,43,29,53|18,25,27,44,27,33,20,29,37,36,21,21,25,29,38,20,41,37,37,21,26,20,37,20,30|54,55,24,43,26,81,40,40,44,14,47,40,14,17,29,43,27,17,19,8,30,19,32,31,31,32,34,21,30|17,18,17,22,14,42,22,18,31,19,23,16,22,15,19,14,19,34,11,37,20,12,21,27,28,23,9,27,36,27,21,33,25,33,27,23|11,70,13,24,17,22,28,36,15,44|11,20,32,23,19,19,73,18,38,39,36,47,31|22,23,15,17,14,14,10,17,32,3|22,13,26,21,27,30,21,22,35,22,20,25,28,22,35,22,16,21,29,29,34,30,17,25,6,14,23,28,25,31,40,22,33,37,16,33,24,41,30,24,34,17|6,12,8,8,12,10,17,9,20,18,7,8,6,7,5,11,15,50,14,9,13,31,6,10,22,12,14,9,11,12,24,11,22,22,28,12,40,22,13,17,13,11,5,26,17,11,9,14,20,23,19,9,6,7,23,13,11,11,17,12,8,12,11,10,13,20,7,35,36,5,24,20,28,23,10,12,20,72,13,19,16,8,18,12,13,17,7,18,52,17,16,15,5,23,11,13,12,9,9,5,8,28,22,35,45,48,43,13,31,7,10,10,9,8,18,19,2,29,176,7,8,9,4,8,5,6,5,6,8,8,3,18,3,3,21,26,9,8,24,13,10,7,12,15,21,10,20,14,9,6|33,22,35,27,23,35,27,36,18,32,31,28,25,35,33,33,28,24,29,30,31,29,35,34,28,28,27,28,27,33,31|18,26,22,16,20,12,29,17,18,20,10,14|17,17,11,16,16,13,13,14|31,22,26,6,30,13,25,22,21,34,16,6,22,32,9,14,14,7,25,6,17,25,18,23,12,21,13,29,24,33,9,20,24,17,10,22,38,22,8,31,29,25,28,28,25,13,15,22,26,11,23,15,12,17,13,12,21,14,21,22,11,12,19,12,25,24|19,37,25,31,31,30,34,22,26,25,23,17,27,22,21,21,27,23,15,18,14,30,40,10,38,24,22,17,32,24,40,44,26,22,19,32,21,28,18,16,18,22,13,30,5,28,7,47,39,46,64,34|22,22,66,22,22|28,10,27,17,17,14,27,18,11,22,25,28,23,23,8,63,24,32,14,49,32,31,49,27,17,21,36,26,21,26,18,32,33,31,15,38,28,23,29,49,26,20,27,31,25,24,23,35|21,49,30,37,31,28,28,27,27,21,45,13|11,23,5,19,15,11,16,14,17,15,12,14,16,9|20,32,21|15,16,15,13,27,14,17,14,15|21|17,10,10,11|16,13,12,13,15,16,20|15,13,19|17,20,19|18,15,20|15,23|21,13,10,14,11,15,14,23,17,12,17,14,9,21|14,17,18,6|25,23,17,25,48,34,29,34,38,42,30,50,58,36,39,28,27,35,30,34,46,46,39,51,46,75,66,20|45,28,35,41,43,56,37,38,50,52,33,44,37,72,47,20|80,52,38,44,39,49,50,56,62,42,54,59,35,35,32,31,37,43,48,47,38,71,56,53|51,25,36,54,47,71,53,59,41,42,57,50,38,31,27,33,26,40,42,31,25|26,47,26,37,42,15,60,40,43,48,30,25,52,28,41,40,34,28,41,38,40,30,35,27,27,32,44,31|32,29,31,25,21,23,25,39,33,21,36,21,14,23,33,27|31,16,23,21,13,20,40,13,27,33,34,31,13,40,58,24|24,17,18,18,21,18,16,24,15,18,33,21,14|24,21,29,31,26,18|23,22,21,32,33,24|30,30,21,23|29,23,25,18|10,20,13,18,28|12,17,18|20,15,16,16,25,21|18,26,17,22|16,15,15|25|14,18,19,16,14,20,28,13,28,39,40,29,25|27,26,18,17,20|25,25,22,19,14|21,22,18|10,29,24,21,21|13|15|25|20,29,22,11,14,17,17,13,21,11,19,17,18,20,8,21,18,24,21,15,27,21".split("|").map(b=>b.split(",").map(Number));
+/* verse numbers that newer versions skip: left out quietly when the pasted text doesn't have them */
+const NOVERSE=new Set("Matthew 17:21,Matthew 18:11,Matthew 23:14,Mark 7:16,Mark 9:44,Mark 9:46,Mark 11:26,Mark 15:28,Luke 17:36,Luke 23:17,John 5:4,Acts 8:37,Acts 15:34,Acts 24:7,Acts 28:29,Romans 16:24".split(","));
+const BK_ALIAS={psalm:18,ps:18,psa:18,songofsongs:21,song:21,sos:21,jdg:6,jn:42,jhn:42,mt:39,mk:40,mrk:40,lk:41,rm:44,php:49,phm:56,phlm:56,jas:58,jms:58,"1jn":61,"2jn":62,"3jn":63,"1pt":59,"2pt":60,"1cor":45,"2cor":46,dt:4,gn:0,ex:1,lv:2,nm:3,ezk:25,dn:26,hb:57,rv:65};
+const bkFind=s=>{const k=s.toLowerCase().replace(/[^a-z0-9]/g,"");if(!k)return -1;const L=BK.map(b=>b.toLowerCase().replace(/ /g,""));
+  let i=L.indexOf(k);if(i<0&&k in BK_ALIAS)i=BK_ALIAS[k];if(i<0&&k.replace(/^\d/,"").length>1)i=L.findIndex(b=>b.startsWith(k));return i};
+/* "eph 1-2", "Romans 8:1-17", "John 3:16", "James", "Ephesians 1:3-2:10" → {b,c1,v1,c2,v2}, or {err} */
+function parseRef(s){
+  let t=String(s).trim().replace(/[–—]/g,"-").replace(/\s+/g," ").replace(/^(iii|third|3rd) /i,"3 ").replace(/^(ii|second|2nd) /i,"2 ").replace(/^(i|first|1st) /i,"1 ")
+    .replace(/,?\s*\b(verses?|vv?\.?)\s*(?=\d)/i,":").replace(/\bchap(ter)?s?\b\.?\s*/i,"").replace(/\s+(through|thru|to)\s+(?=\d)/i,"-");
+  if(!t)return{err:""};
+  if(/[;,&]/.test(t))return{err:"One passage at a time. You can add another after this one."};
+  const m=t.match(/^(\d?\s*[a-z][a-z. ]*?)\s*(\d.*)?$/i);if(!m)return{err:"Try something like Ephesians 1-2."};
+  const b=bkFind(m[1]);if(b<0)return{err:`I don't recognize the book “${m[1].trim()}”.`};
+  const ch=VC[b],nm=BK[b],rest=(m[2]||"").replace(/\s/g,"").replace(/(\d)\.(\d)/g,"$1:$2");
+  if(!rest)return{b,c1:1,v1:1,c2:ch.length,v2:ch[ch.length-1]};
+  const q=rest.match(/^(\d+)(?::(\d+))?(?:-(\d+)(?::(\d+))?)?$/);if(!q)return{err:"Try something like Ephesians 1-2."};
+  let[,c1,v1,x,y]=q.map(n=>n===undefined?0:+n),c2,v2;
+  if(ch.length===1&&!q[2]&&!q[4]&&!(c1===1&&!x)){v1=c1;c1=1;c2=1;v2=x||v1}           // Jude 3, Jude 3-5
+  else if(q[2]){if(q[4]){c2=x;v2=y}else{c2=c1;v2=x||v1}}
+  else{v1=1;c2=x||c1;v2=q[4]?y:0}
+  for(const c of[c1,c2])if(c<1||c>ch.length)return{err:`${nm} has ${ch.length} ${ch.length===1?"chapter":"chapters"}.`};
+  if(!v2&&!q[2]&&!q[4])v2=ch[c2-1];
+  for(const[c,v]of[[c1,v1],[c2,v2]])if(v<1||v>ch[c-1])return{err:`${nm} ${c} has ${ch[c-1]} verses.`};
+  if(c2<c1||(c1===c2&&v2<v1))return{err:"The end comes before the start."};
+  return{b,c1,v1,c2,v2}}
+const refList=r=>{const o=[];for(let c=r.c1;c<=r.c2;c++)for(let v=c===r.c1?r.v1:1;v<=(c===r.c2?r.v2:VC[r.b][c-1]);v++)o.push({c,v});return o};
+const refSame=(a,b)=>["b","c1","v1","c2","v2"].every(k=>a[k]===b[k]);
+function refTitle(r,h="–"){const ch=VC[r.b],one=ch.length===1,whole=r.v1===1&&r.v2===ch[r.c2-1],nm=BK[r.b];
+  if(whole&&r.c1===1&&r.c2===ch.length)return nm;
+  const b=nm==="Psalms"&&(r.c1===r.c2)?"Psalm":nm;
+  if(whole)return r.c1===r.c2?`${b} ${r.c1}`:`${b} ${r.c1}${h}${r.c2}`;
+  if(one)return `${b} ${r.v1}${r.v2>r.v1?h+r.v2:""}`;
+  return r.c1===r.c2?`${b} ${r.c1}:${r.v1}${r.v2>r.v1?h+r.v2:""}`:`${b} ${r.c1}:${r.v1}${h}${r.c2}:${r.v2}`}
+/* Bible Gateway's print page: only the passage, a whole book on one page */
+function bgLink(r,ver){const ch=VC[r.b],whole=r.v1===1&&r.v2===ch[r.c2-1];
+  const q=ch.length===1?(whole?BK[r.b]:`${BK[r.b]} 1:${r.v1}-${r.v2}`):whole?`${BK[r.b]} ${r.c1}${r.c2>r.c1?"-"+r.c2:""}`:r.c1===r.c2?`${BK[r.b]} ${r.c1}:${r.v1}${r.v2>r.v1?"-"+r.v2:""}`:`${BK[r.b]} ${r.c1}:${r.v1}-${r.c2}:${r.v2}`;
+  return `https://www.biblegateway.com/passage/?search=${encodeURIComponent(q)}&version=${ver}&interface=print`}
+/* copied web page → plain text without its headings */
+function htmlText(h){const d=new DOMParser().parseFromString(h,"text/html");
+  d.querySelectorAll("script,style,sup.footnote,sup.crossreference").forEach(x=>x.remove());
+  d.querySelectorAll("h1,h2,h3,h4,h5,h6").forEach(x=>x.replaceWith(/^\s*(footnotes|cross references)/i.test(x.textContent)?"\nFootnotes\n":"\n"));
+  d.querySelectorAll("br").forEach(x=>x.replaceWith("\n"));d.querySelectorAll("p,div,li,tr,blockquote").forEach(x=>x.append("\n"));
+  return d.body.textContent}
+/* text copied from Bible Gateway → a verse for each {c,v} in list. Handles the chapter number standing in for verse 1,
+   headings, [a] and (A) marks, the footnote list and the copyright line. A verse it can't find comes back empty. */
+function parsePaste(raw,list,book){
+  let t=String(raw).replace(/\r/g,"").replace(/[\u00a0\u2009\u202f]/g," ").replace(/[\u200b\u2060\ufeff]/g,"");
+  const cut=t.search(/^[ \t]*(Footnotes|Cross references|Read full chapter)[ \t]*$/mi);if(cut>0)t=t.slice(0,cut);
+  t=t.replace(/\[[a-z]{1,2}\]/g,"").replace(/\([A-Z]{1,2}\)/g,"").replace(/^.*\((ESV|NIV|KJV|NKJV|NLT|CSB|NASB)\)[ \t]*$/gm,"").replace(/^[ \t]*(Public Domain|The ESV® Bible.*)$/gm,"");
+  const bn=(book==="Psalms"?"Psalms?":book).replace(/ /g,"\\s*");
+  t=t.replace(new RegExp(`^[ \\t]*${bn}[ \\t]+\\d[\\d:,\\-– \\t]*(?=$|[A-Z][\\w ]*(Version|Bible|Translation))`,"gmi"),"");
+  const find=(x,pos)=>{let hit=null;
+    for(const tail of["[ \\t]*[A-Z“‘\"'(a-z—]","[ \\t]*\\n\\s*[A-Z“‘\"'(a-z—]"]){if(hit)break;
+      for(const n of x.v===1?[...new Set([x.c,1])]:[x.v]){const re=new RegExp((tail.includes("\\n")?"(^[ \\t]*)":"(^|[^\\d:,\\-–])")+`(${n})(?=${tail})`,"gm");re.lastIndex=pos;const m=re.exec(t);
+        if(m&&(!hit||m.index+m[1].length<hit.i))hit={i:m.index+m[1].length,e:m.index+m[0].length}}}
+    return hit};
+  const marks=[];let pos=0;
+  list.forEach((x,k)=>{const h=find(x,pos),nx=h&&list[k+1]&&find(list[k+1],pos);
+    if(h&&!(nx&&nx.i<h.i)){marks.push({...x,...h});pos=h.e}else marks.push({...x,miss:1})});
+  const found=marks.filter(m=>!m.miss);
+  const title=l=>!/[.,;:!?”’"')—-]$/.test(l)&&!/^selah$/i.test(l)&&/^[“‘A-Z0-9]/.test(l)&&l.split(/\s+/).every(w=>w.length<4||/^[^a-z]/.test(w));
+  const out=marks.map(m=>{if(m.miss)return{c:m.c,v:m.v,t:""};
+    const nx=found[found.indexOf(m)+1],ls=t.slice(m.e,nx?nx.i:t.length).split("\n").map(l=>l.trim());
+    const trim=()=>{while(ls.length&&!ls[ls.length-1])ls.pop()};trim();
+    if(nx&&/(^|\n)[ \t]*$/.test(t.slice(0,nx.i)))while(ls.length>1&&title(ls[ls.length-1])){ls.pop();trim()}
+    return{c:m.c,v:m.v,t:ls.filter(Boolean).join(" ").replace(/\s+/g," ").trim()}});
+  if(list.length===1&&!out[0].t){const s=t.split("\n").map(l=>l.trim()).filter(l=>l&&!title(l)).join(" ").replace(/\s+/g," ").trim();if(s.split(" ").length>1)out[0].t=s}
+  return out}
+/* the days a passage will take if none is missed; `done` = today is already done */
+function memSched({N,n,days,pace,start,done}){const f=addDays(today(),done?1:0),s=parse(start),from=s>f?s:f;
+  if(n<N){const last=addDays(from,Math.ceil((N-n)/pace)-1);return{from,last,first:addDays(last,1),end:addDays(last,MEM_DAYS)}}
+  return{from,last:null,first:from,end:addDays(from,MEM_DAYS-days-1)}}
+/* where a passage begun on `start` would be this morning */
+const memPlace=(N,pace,start)=>{const gone=Math.max(0,daysBetween(parse(start),today()));return{n:Math.min(N,gone*pace),days:Math.max(0,Math.min(MEM_DAYS-1,gone-Math.ceil(N/pace)))}};
+const memDate=d=>fmt(d,{month:"short",day:"numeric",...(d.getFullYear()!==today().getFullYear()&&daysBetween(today(),d)>300?{year:"numeric"}:{})});
+const numWord=n=>{const a="zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(" "),b="  twenty thirty forty fifty sixty seventy eighty ninety".split(" ");
+  return n<20?a[n]:n<100?b[Math.floor(n/10)]+(n%10?"-"+a[n%10]:""):"one hundred"+(n>100?" "+numWord(n-100):"")};
+const DKEY="abide-memdraft";
+const I_BACK='<svg width="9" height="15" viewBox="0 0 9 15" aria-hidden="true"><path d="M7.5 1.5l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const I_X='<svg viewBox="0 0 22 22" aria-hidden="true"><path d="M5 5l12 12M17 5L5 17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+const memOn=()=>S.memOn===true;   // off until it's turned on in Settings
+const memory={
+  id:"memory",tab:"Memory",cls:"mem",title:"Scripture Memory",
+  icon:['<path d="M12 20.2S4 15.6 4 9.6A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 8 2.2c0 6-8 10.6-8 10.6z"/><path d="M12 10.2v5M10 12h4"/>','<path d="M12 20.2S4 15.6 4 9.6A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 8 2.2c0 6-8 10.6-8 10.6z"/>'],   // a heart with a cross
+  defaults:()=>({mem:[],memOn:false}),
+  items:()=>Array.isArray(S.mem)?S.mem:(S.mem=[]),
+  get(id){return this.items().find(x=>x.id===id)},
+  active(){return this.items().filter(x=>x.st!=="done")},
+  startOf:it=>it.start||it.began||ymd(today()),
+  waiting(it){return it.st!=="done"&&parse(this.startOf(it))>today()},     // start date still ahead
+  due(){return this.active().filter(x=>!this.waiting(x))},
+  isDone:it=>it.last===ymd(today()),
+  title1:it=>refTitle(it.r),
+  /* "3", "1–3" within one chapter; "1:1 – 3:18" across chapters. a..b are verse positions, b not included */
+  rng(it,a,b){const x=it.v[a],y=it.v[b-1],multi=it.v[0].c!==it.v[it.v.length-1].c,k=q=>multi?`${q.c}:${q.v}`:q.v;return b-a<2?`${k(x)}`:multi?`${k(x)} – ${k(y)}`:`${k(x)}–${k(y)}`},
+  full(it,a,b){const x=it.v[a],y=it.v[b-1],r={b:it.r.b,c1:x.c,v1:x.v,c2:y.c,v2:y.v};const ch=VC[r.b],nm=BK[r.b]==="Psalms"&&x.c===y.c?"Psalm":BK[r.b];
+    if(ch.length===1)return `${nm} ${x.v}${b-a>1?"–"+y.v:""}`;return `${nm} ${x.c}:${x.v}${b-a<2?"":x.c===y.c?"–"+y.v:` – ${y.c}:${y.v}`}`},
+  fresh:it=>Math.min(it.pace||1,it.v.length-it.n),   // new verses due next time
+  /* today's session, step by step: verses a..b, said x times */
+  steps(it){const s=[],{n,p,v}=it;if(it.st==="done")return s;
+    if(p>0)s.push({k:"y",a:n-p,b:n,x:10});
+    if(n>p)s.push({k:"all",a:0,b:n,x:1});
+    if(it.st==="keep")s.push({k:"check",a:0,b:n,x:1});
+    else{const f=this.fresh(it);for(let i=n;i<n+f;i++)s.push({k:"read",a:i,b:i+1,x:10},{k:"say",a:i,b:i+1,x:10});if(f>1)s.push({k:"join",a:n,b:n+f,x:10})}
+    return s},
+  snap:it=>({n:it.n,p:it.p,days:it.days,st:it.st,last:it.last,learned:it.learned||"",doneOn:it.doneOn||""}),
+  finish(it){const td=ymd(today());it.prev=this.snap(it);
+    if(it.st==="learn"){const f=this.fresh(it);it.n+=f;it.p=f;if(it.n>=it.v.length){it.st="keep";it.days=0;it.learned=td}}
+    else if(it.st==="keep"){it.days++;it.p=0;if(it.days>=MEM_DAYS){it.st="done";it.doneOn=td}}
+    it.last=td;delete it.ses},
+  unfinish(it){if(it.prev){Object.assign(it,it.prev);delete it.prev}else it.last=""},
+  /* expected dates if no day is missed */
+  plan(it){const q=memSched({N:it.v.length,n:it.n,days:it.days,pace:it.pace||1,start:this.startOf(it),done:this.isDone(it)});
+    if(it.st==="keep")return{a:it.learned?`Learned ${memDate(parse(it.learned))}`:"",b:`Ends ${memDate(q.end)}`};
+    return{a:`Last verse ${memDate(q.last)}`,b:`${memDate(q.first)} – ${memDate(q.end)}`}},
+  /* two-part bar: learning the verses, then the hundred days */
+  track(it,dates){const N=it.v.length,p=dates&&it.st!=="done"?this.plan(it):{a:"",b:""},d=it.st==="done"?MEM_DAYS:it.days,sm=x=>x?`<small>${esc(x)}</small>`:"";
+    return `<span class="trk"><span><span class="b"><i style="width:${(it.n/N*100).toFixed(1)}%"></i></span><b>${it.n} of ${N} learned</b>${sm(p.a)}</span><span class="${d?"":"off"}"><span class="b"><i style="width:${d/MEM_DAYS*100}%"></i></span><b>${d?`${d} of ${MEM_DAYS} days`:`${MEM_DAYS} days reciting`}</b>${sm(p.b)}</span></span>`},
+  next(it){if(this.waiting(it))return `Starts ${memDate(parse(this.startOf(it)))}`;if(it.st==="keep")return "Recite it all";const f=this.fresh(it);return `New ${f>1?"verses":"verse"} ${this.rng(it,it.n,it.n+f)}`},
+
+  /* ----- Today ----- */
+  todayCard(){if(!memOn())return "";const L=this.due(),W=this.active().filter(x=>this.waiting(x));
+    const rows=L.map(it=>{const on=this.isDone(it),t=this.title1(it),sub=(on?"":this.next(it)+" · ")+(it.st==="keep"?(it.days?`${it.days} of ${MEM_DAYS} days`:"Every verse learned"):`${it.n} of ${it.v.length} learned`);
+      return `<div class="it${on?" on":""}"><button class="ck" data-act="memory.toggle" data-id="${esc(it.id)}" aria-pressed="${on}" aria-label="${on?"Mark not done":"Mark done"}: ${esc(t)}"><span class="c">${CHECK}</span></button><a class="go" href="#memory" data-act="memory.open" data-id="${esc(it.id)}"><span class="t"><b>${esc(t)}</b><small>${esc(sub)}</small></span>${CHEV}</a></div>`}).join("");
+    return `<p class="lab mem"><i></i>Scripture Memory</p><div class="card mem">${rows||W.map(it=>`<div class="it"><a class="go" href="#memory" data-act="memory.open" data-id="${esc(it.id)}"><span class="t"><b>${esc(this.title1(it))}</b><small>${this.next(it)}</small></span>${CHEV}</a></div>`).join("")||`<div class="it"><a class="go" href="#memory" data-act="memory.add"><span class="t"><b>Choose a passage</b><small>One verse, a chapter or a whole book</small></span>${CHEV}</a></div>`}</div>`},
+
+  /* ----- Memory tab: list, item, read, form, paste, check ----- */
+  st:{v:"list",id:""},cur:"",D:null,
+  mount(sec){this.sec=sec;try{const d=JSON.parse(localStorage.getItem(DKEY));if(d&&d.view){this.D=d;this.st={v:d.view,id:d.id||""}}}catch(e){}
+    sec.addEventListener("click",e=>{if(e.target.closest("[data-bg]"))setTimeout(()=>this.go("paste"),50)});   // the link itself opens Bible Gateway
+    sec.addEventListener("input",e=>this.onInput(e.target));
+    sec.addEventListener("paste",e=>{if(e.target.id!=="mPaste")return;const c=e.clipboardData;if(!c)return;const h=c.getData("text/html"),t=c.getData("text/plain");if(!h&&!t)return;e.preventDefault();this.take(t,h)});
+    this.render(true)},
+  keepDraft(){try{if(this.D)localStorage.setItem(DKEY,JSON.stringify(this.D));else localStorage.removeItem(DKEY)}catch(e){}},
+  go(v,id){this.st={v,id:id===undefined?this.st.id:id};if(this.D&&["form","paste","check"].includes(v))this.D.view=v;this.keepDraft();this.render(true);if(location.hash==="#memory"){scrollTo(0,0);hfade()}},
+  render(force){if(!this.sec)return;let{v,id}=this.st;const it=this.get(id),forms=["form","paste","check"];
+    if((v==="item"||v==="read")&&!it||forms.includes(v)&&!this.D||this.D&&this.D.id&&forms.includes(v)&&!this.get(this.D.id)){this.st={v:v="list",id:""}}
+    const key=v+id;if(!force&&forms.includes(v)&&this.cur===key)return;   // never redraw over something being typed
+    this.cur=key;
+    const[title,sub,back,lbl,body]=this["v_"+v](it);
+    this.sec.innerHTML=skyHead(esc(title),esc(sub)).replace('<div class="in">',(back?`<button class="back" data-act="memory.${back}">${I_BACK}${lbl}</button>`:"")+'<div class="in">')+`<div class="sheet"><div class="wrap mem">${body}</div></div>`;
+    if(v==="form")this.formSync()},
+  onShow(){},
+  lab:(t,x)=>`<p class="lab"><i></i>${t}${x||""}</p>`,
+  v_list(){const A=this.active(),C=this.items().filter(x=>x.st==="done"),left=this.due().filter(x=>!this.isDone(x)),d=this.D;
+    const draft=d?`<div class="card pad mdraft"><b>${esc(d.r?refTitle(d.r):"New passage")}</b><small>${d.id?"Changes not saved yet":"Not finished yet"}</small><span><button class="lnk" data-act="memory.dropDraft">Discard</button><button class="lnk" data-act="memory.resume">Continue</button></span></div><div class="gap"></div>`:"";
+    const cards=A.map(it=>`<button class="card pc" data-act="memory.open" data-id="${esc(it.id)}"><span class="hd"><b>${esc(this.title1(it))}</b><span class="${this.isDone(it)?"ok":""}">${this.isDone(it)?"Done today":esc(this.next(it))}</span></span>${this.track(it)}</button>`).join("");
+    const some=this.due().length>left.length||left.some(x=>x.ses&&x.ses.d===ymd(today()));
+    return["Memory",A.length?"Your passages":"Scripture Memory","","",
+      `${A.length?this.lab("Memorizing now")+draft+cards:draft+`<div class="card pad"><p class="big">What would you like to memorize?</p><p class="p" style="margin:0">One verse, a chapter or a whole book. You learn a verse a day, then recite the whole passage for 100 days.</p></div>`}
+      <div class="gap"></div>${left.length?`<button class="cta" data-act="memory.begin">${some?"Continue today":"Begin today"}</button>`:this.due().length?`<button class="cta" data-act="memory.review">Review today again</button>`:""}<button class="cta${this.due().length?" alt":""}" data-act="memory.add">Add a passage</button>
+      ${C.length?this.lab("Completed")+`<div class="card">${C.map(it=>`<div class="it"><a class="go" href="#memory" data-act="memory.open" data-id="${esc(it.id)}"><span class="t"><b>${esc(this.title1(it))}</b><small>${it.doneOn?`Completed ${fmt(parse(it.doneOn),{month:"short",day:"numeric",year:"numeric"})}`:"Completed"}</small></span>${CHEV}</a></div>`).join("")}</div>`:""}`]},
+  /* every verse on one screen: numbered tiles, a row per chapter, or a tile per chapter for long books */
+  grid(it){const td=!this.isDone(it)&&!this.waiting(it)&&it.st==="learn"?this.fresh(it):0,cls=i=>i<it.n?"d":i<it.n+td?"n":"",word=i=>i<it.n?"learned":i<it.n+td?"today":"ahead";
+    const ch=[];it.v.forEach((x,i)=>{const l=ch[ch.length-1];if(l&&l.c===x.c)l.i.push(i);else ch.push({c:x.c,i:[i]})});
+    if(ch.length===1&&it.v.length<=30)return `<div class="tl">${it.v.map((x,i)=>`<button class="${cls(i)}" data-act="memory.read" data-i="${i}" aria-label="Verse ${x.v}, ${word(i)}">${x.v}</button>`).join("")}</div>`;
+    const lab=c=>`Chapter ${c.c}, ${c.i.filter(i=>i<it.n).length} of ${c.i.length} verses learned`;
+    if(ch.length>10)return `<div class="tl">${ch.map(c=>{const k=c.i.filter(i=>i<it.n).length/c.i.length,now=c.i.some(i=>cls(i)==="n");return `<button class="${k===1?"d":now?"n":""}" style="${k>0&&k<1?`background:linear-gradient(0deg,color-mix(in srgb,var(--c) 34%,transparent) ${(k*100).toFixed(0)}%,transparent 0),var(--card)`:""}" data-act="memory.read" data-i="${c.i[0]}" aria-label="${lab(c)}">${c.c}</button>`}).join("")}</div>`;
+    const w=Math.min(40,Math.max(20,...ch.map(c=>c.i.length)));
+    return ch.map(c=>`<button class="cr" data-act="memory.read" data-i="${c.i[0]}" aria-label="${lab(c)}"><b>${c.c}</b><span style="grid-template-columns:repeat(${w},1fr)">${c.i.map(i=>`<i class="${cls(i)}"></i>`).join("")}</span></button>`).join("")},
+  todo(it){const f=this.fresh(it),r=[],pl=(n,a)=>n>1?a+"s":a;
+    if(it.p>0)r.push([it.n===it.v.length&&it.p===it.n?"The whole passage":`Yesterday's ${pl(it.p,"verse")}, ${this.rng(it,it.n-it.p,it.n)}`,"10 times"]);
+    if(it.n>it.p)r.push([it.st==="keep"?"The whole passage":`${this.rng(it,0,it.n)} together`.replace(/^(?=\d+(–\d+)? )/,it.n>1?"Verses ":"Verse "),"once"]);
+    if(it.st==="learn")r.push([`New ${pl(f,"verse")}, ${this.rng(it,it.n,it.n+f)}`,f>1?"read 10, say 10 each":"read 10, say 10"]);
+    return r.map(([a,b])=>`<div class="stp">${esc(a)}<span>${b}</span></div>`).join("")},
+  v_item(it){const done=this.isDone(it);
+    return[this.title1(it),`Scripture Memory · ${it.ver}`,"list","Memory",
+      `${this.lab("Your progress",it.st==="done"?"":`<button class="lk2" data-act="memory.edit">Change start date</button>`)}<div class="card pad">${this.track(it,1)}</div>
+      ${this.lab("The passage",`<button class="lk2" data-act="memory.read" data-i="0">Read it all</button>`)}<div class="card pad">${this.grid(it)}${it.st==="learn"?`<div class="key"><span><i class="d"></i>Learned</span>${done||this.waiting(it)?"":`<span><i class="n"></i>Today</span>`}<span><i></i>Ahead</span></div>`:""}</div>
+      ${it.st==="done"?`${this.lab("Completed")}<div class="card pad"><p class="p">You recited it for ${MEM_DAYS} days${it.doneOn?`, through ${fmt(parse(it.doneOn),{month:"short",day:"numeric"})}`:""}.</p><button class="cta" data-act="memory.review" data-id="${esc(it.id)}">Recite it once more</button><button class="cta alt" data-act="memory.again">Recite it for another ${MEM_DAYS} days</button></div>`
+        :this.waiting(it)?`${this.lab("Today")}<div class="card pad"><p class="big">${this.next(it)}</p><p class="p">It joins your daily list that morning.</p><button class="cta alt" data-act="memory.startNow">Start today instead</button></div>`
+        :`${this.lab("Today")}<div class="card pad">${done?`<div class="hit"><span class="c">${CHECK}</span>Done for today</div><p class="p">${it.st==="keep"&&!it.days?`Every verse is learned. Tomorrow the ${MEM_DAYS} days of reciting begin.`:`Tomorrow: ${esc(this.next(it).replace(/^[NR]/,x=>x.toLowerCase()))}.`}</p><button class="cta alt" data-act="memory.review" data-id="${esc(it.id)}">${it.st==="keep"&&it.days?"Recite it again":"Review it again"}</button>`:`${this.todo(it)}<button class="cta" style="margin-top:8px" data-act="memory.begin" data-id="${esc(it.id)}">${it.ses&&it.ses.d===ymd(today())?"Continue":it.st==="keep"?"Recite today":"Begin"}</button>`}</div>`}
+      ${this.lab("Manage")}<div class="card"><div class="set btn mm"><button data-act="memory.edit">Edit passage</button></div><div class="set btn red"><button data-act="memory.del">Delete passage</button></div></div>`]},
+  verseRows:(v,act)=>v.map((x,i)=>`${(i===0?v[0].c!==v[v.length-1].c:x.c!==v[i-1].c)?`<p class="chh">Chapter ${x.c}</p>`:""}<button class="vl${x.t?"":" miss"}" id="mv${i}" data-act="memory.${act}" data-i="${i}"><b>${x.v}</b><span>${x.t?esc(x.t):"Missing. Tap to type it, or paste the rest."}</span></button>`).join(""),
+  v_read(it){return[this.title1(it),it.ver,"item",esc(this.title1(it)),`<p class="foot" style="margin:8px 16px 12px">Tap a verse to fix its wording.</p><div class="card">${this.verseRows(it.v,"fix")}</div>`]},
+
+  /* ----- add or edit ----- */
+  v_form(){const d=this.D,it=d.id&&this.get(d.id);
+    return[it?"Edit Passage":"New Passage",it?this.title1(it):"Scripture Memory","formBack",it?esc(this.title1(it)):"Memory",
+      `${this.lab(it?"Passage":"What would you like to memorize?")}<div class="card pad"><input class="inp" id="mRef" value="${esc(d.q)}" placeholder="Enter a passage" aria-label="Passage" autocapitalize="words" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="done"><div id="mHint" aria-live="polite"></div>
+        ${it?"":`<p class="p" style="margin:12px 4px 0">A verse, a passage, a few chapters or a whole book. John 3:16, Romans 8:1-17 and James all work.</p>`}</div>
+      ${this.lab("Schedule")}<div class="card"><label class="set" id="mSRow"><span>Start date</span><input type="date" id="mStart" value="${esc(d.start||"")}"></label>
+        <div class="set"><span id="mPaceL">New verses a day</span><span class="seg" role="group" aria-labelledby="mPaceL">${[1,2,3].map(n=>`<button class="${n===d.pace?"on":""}" aria-pressed="${n===d.pace}" data-act="memory.pace" data-n="${n}">${n}</button>`).join("")}</span></div>
+        <div class="set" id="mERow"><span>End date</span><span class="ro" id="mEnd" aria-live="polite"></span></div></div>
+      <p class="foot" id="mFoot"></p>
+      <div id="mProg">${this.lab("Where you are")}<div class="card"><label class="set"><span>Verses learned</span><input class="num" id="mN" type="number" inputmode="numeric" min="0" value="${+d.n||0}"></label><label class="set" id="mDRow"><span>Days recited</span><input class="num" id="mDays" type="number" inputmode="numeric" min="0" value="${+d.days||0}"></label></div><p class="foot" id="mPFoot"></p></div>
+      ${this.lab("Version")}<div class="card"><label class="set"><span>Bible version</span><select id="mVer">${MEM_VERS.map(v=>`<option${v===d.ver?" selected":""}>${v}</option>`).join("")}</select></label></div>
+      <div class="gap"></div><div id="mCta"></div>`]},
+  onInput(el){const d=this.D;if(!d||this.st.v!=="form"&&el.id!=="mPaste")return;
+    if(el.id==="mPaste"){const b=$("mPasteGo");if(b)b.textContent=el.value.trim()?"Use this text":"Paste";return}
+    if(el.id==="mRef")d.q=el.value;else if(el.id==="mVer")d.ver=el.value;else if(el.id==="mN")d.n=el.value;else if(el.id==="mDays")d.days=el.value;
+    else if(el.id==="mStart"){if(!el.value)return;d.start=el.value;d.moved=true;this.place0()}else return;
+    this.keepDraft();this.formSync()},
+  /* put the progress where the start date says it should be */
+  place0(){const d=this.D;if(d.N)Object.assign(d,memPlace(d.N,d.pace,d.start));if($("mN"))$("mN").value=+d.n||0;if($("mDays"))$("mDays").value=+d.days||0},
+  formPlan(N,same){const d=this.D,it=d.id&&this.get(d.id),n=Math.max(0,Math.min(N,Math.floor(+d.n)||0)),days=n<N?0:Math.max(0,Math.floor(+d.days)||0);
+    return{...memSched({N,n,days,pace:d.pace,start:d.start,done:!!(it&&same&&!d.moved&&this.isDone(it))}),n,days}},
+  sameText(){const d=this.D,it=d.id&&this.get(d.id);return !!(it&&d.r&&refSame(d.r,it.r)&&d.ver===it.ver)},
+  formSync(){const d=this.D,r=parseRef(d.q),it=d.id&&this.get(d.id),ok=!("err"in r);
+    if(ok){if(!d.r||!refSame(d.r,r)){d.r=r;d.v=null}}else d.r=null;
+    if(d.v&&d.vVer!==d.ver)d.v=null;
+    this.keepDraft();
+    const N=ok?refList(r).length:0,same=this.sameText();
+    $("mHint").innerHTML=ok?`<div class="hit"><span class="c">${CHECK}</span>${esc(refTitle(r))} · ${N} ${N===1?"verse":"verses"}</div>`:r.err&&d.q.trim().length>2?`<p class="merr">${esc(r.err)}</p>`:"";
+    if(!d.start)d.start=ymd(today());
+    /* a new passage follows its start date; a new range keeps the verses already learned */
+    if(ok&&d.N!==N){d.N=N;if(!it)this.place0();else if(!same){d.n=this.carried();d.days=0}}
+    const p=ok?this.formPlan(N,same):null,past=d.start<ymd(today()),fin=!!(it&&same&&it.st==="done");
+    $("mSRow").hidden=$("mERow").hidden=fin;$("mProg").hidden=!ok||!(same||!it&&past);$("mDRow").hidden=!ok||(Math.floor(+d.n)||0)<N;
+    $("mPFoot").textContent=past&&!it||d.moved?"Worked out from your start date. Change it if you're somewhere else.":"Change this if you've already learned some of it.";
+    if(document.activeElement!==$("mStart"))$("mStart").value=d.start;
+    $("mEnd").textContent=p?p.end.toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}):"–";
+    let foot="",cta="";
+    if(p&&!fin)foot=p.last?`${N===1?"Learn it":"Last verse"} ${memDate(p.last)}, then ${MEM_DAYS} days of reciting it all.`:p.days>=MEM_DAYS?"This marks the passage complete.":`${p.days} of ${MEM_DAYS} days recited.`;
+    if(ok&&same)cta=`<button class="cta" data-act="memory.saveEdit">Save changes</button><button class="cta alt" data-act="memory.toRead">Fix the wording</button>`;
+    else if(ok){if(it)foot+=" A new range or version needs new text.";
+      cta=d.v&&d.v.some(x=>x.t)?`<button class="cta" data-act="memory.toCheck">Continue</button>`:`<a class="cta" data-bg href="${esc(bgLink(r,d.ver))}" target="_blank" rel="noopener">Get the text from Bible Gateway</a><button class="cta alt" data-act="memory.toPaste">I already have it copied</button>`}
+    this.keepDraft();
+    $("mFoot").textContent=foot;if(this.ctaHtml!==cta||!$("mCta").firstChild){this.ctaHtml=cta;$("mCta").innerHTML=cta}},   // only when it changes, so a tap is never lost
+  v_paste(){const d=this.D,miss=d.v?d.v.filter(x=>!x.t):[],part=d.v&&miss.length&&miss.length<d.v.length,f=part&&miss[0];
+    return[d.id?"New Text":"New Passage","Scripture Memory","formBack2","Back",
+      `${this.lab(`${esc(refTitle(d.r))} · ${esc(d.ver)}`)}<div class="card pad"><p class="big">${part?`Now from ${f.c}:${f.v}`:"Copy it, then come back"}</p><p class="p">${part?"Copy the next part, starting at that verse.":"Bible Gateway opens on a clean page with only your passage."}</p>
+      <ol class="how"><li><i>1</i><span>Press and hold a word in the passage, then stretch the selection over the rest.</span></li><li><i>2</i><span>Tap <b>Copy</b>, then come back here.</span></li><li><i>3</i><span>Tap <b>Paste</b>.</span></li></ol>
+      <textarea class="mpaste" id="mPaste" placeholder="Or press and hold here to paste" aria-label="Passage text" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea><p class="merr" id="mErr" aria-live="polite"></p>
+      <button class="cta" id="mPasteGo" data-act="memory.paste">Paste</button><a class="cta alt" data-bg href="${esc(bgLink(d.r,d.ver))}" target="_blank" rel="noopener">Open Bible Gateway</a></div>
+      <p class="foot">Copying too much is fine. Abide removes headings, footnotes and the copyright line, and keeps the verse numbers. For a long book, copy it in parts, starting from the beginning.</p>`]},
+  /* fill in the verses still missing from what was pasted */
+  take(text,html){const d=this.D;if(!d||!d.r)return;const all=d.v||refList(d.r).map(x=>({...x,t:""})),want=all.filter(x=>!x.t).map(({c,v})=>({c,v})),nm=BK[d.r.b];
+    const score=o=>o.filter(x=>x.t).length;let best=text?parsePaste(text,want,nm):[];
+    if(html){try{const h=parsePaste(htmlText(html),want,nm);if(score(h)>=score(best))best=h}catch(e){}}
+    if(!score(best)){const e=$("mErr");if(e)e.textContent=`I couldn't find ${want[0].c}:${want[0].v} in that. Copy the passage with its verse numbers, starting at that verse.`;const p=$("mPaste");if(p&&text&&!p.value){p.value=text.slice(0,20000);this.onInput(p)}return}
+    const got=new Map(best.filter(x=>x.t).map(x=>[x.c+":"+x.v,x.t]));let v=all.map(x=>x.t?x:{...x,t:got.get(x.c+":"+x.v)||""});
+    /* verse numbers this version doesn't have: only when the text around them is there */
+    v=v.filter((x,i)=>x.t||!NOVERSE.has(`${nm} ${x.c}:${x.v}`)||!(v[i+1]?v[i+1].t:v[i-1]&&v[i-1].t));
+    d.v=v;d.vVer=d.ver;this.go("check")},
+  carried(){const d=this.D,it=d.id&&this.get(d.id);if(!it||it.r.b!==d.r.b)return 0;const L=d.v||refList(d.r),had=new Set(it.v.slice(0,it.n).map(x=>x.c+":"+x.v));let n=0;while(n<L.length&&had.has(L[n].c+":"+L[n].v))n++;return n},
+  v_check(){const d=this.D,miss=d.v.filter(x=>!x.t).length,N=d.v.length,k=d.id?this.carried():0;
+    return[d.id?"New Text":"New Passage","Scripture Memory","toForm","Back",
+      `${this.lab(`${esc(refTitle(d.r))} · ${esc(d.ver)}`)}<div class="card pad">${miss?`<p class="merr" style="margin:0 0 4px"><b>${miss} of ${N} verses still missing</b></p>`:`<div class="hit" style="margin:0 0 4px"><span class="c">${CHECK}</span>${N===1?"Your verse is here":`All ${N} verses are here`}</div>`}<p class="p" style="margin:0">Compare it with your Bible. Tap a verse to fix it.${d.id&&k?` You keep the ${k} ${k===1?"verse":"verses"} you've learned.`:""}</p></div>
+      <div class="gap"></div>${miss?`<button class="cta" data-act="memory.toPaste">Paste the rest</button><button class="cta alt" data-act="memory.saveNew">Leave them out</button><div class="gap"></div>`:""}<div class="card">${this.verseRows(d.v,"fixDraft")}</div><div class="gap"></div>
+      ${miss?"":`<button class="cta" data-act="memory.saveNew">${d.id?"Save changes":"Start memorizing"}</button>`}<button class="cta alt" data-act="memory.repaste">Paste it again</button>`]},
+
+  /* ----- one text box over the page, for a verse's wording ----- */
+  box(title,val,save){let m=$("mbox");if(!m){m=document.createElement("div");m.id="mbox";m.className="vmodal mem";m.setAttribute("role","dialog");m.setAttribute("aria-modal","true");document.body.append(m)}
+    m.innerHTML=`<div class="vbox"><button class="x" aria-label="Close">×</button><p class="big" id="mbT">${esc(title)}</p><textarea class="mpaste" id="mbV" aria-labelledby="mbT" style="min-height:150px">${esc(val)}</textarea><button class="cta" id="mbS">Save</button></div>`;
+    m.hidden=false;const close=()=>{m.hidden=true;m.innerHTML=""};m.querySelector(".x").onclick=close;m.onclick=e=>{if(e.target===m)close()};m.onkeydown=e=>{if(e.key==="Escape"){e.stopPropagation();close()}};
+    $("mbS").onclick=()=>{const v=$("mbV").value.replace(/\s+/g," ").trim();if(!v){$("mbV").focus();return}close();save(v)};
+    $("mbV").focus()},
+  /* ----- the daily session, full screen ----- */
+  Q:null,
+  /* review: today's steps again, without touching progress. Q.rev = {s,r} is the place in it.
+     Uses the snapshot from before today was finished; without one, everything learned so far, once */
+  review(id){const L=id?[this.get(id)]:this.due().filter(x=>this.isDone(x));if(!L[0]||!L.every(x=>x.n))return;this.Q={ids:L.map(x=>x.id),i:0,one:!!id,rev:{s:0,r:0}};this.open()},
+  view(it){return this.Q&&this.Q.rev?{...it,...(it.prev&&(it.prev.p||it.prev.st==="keep"||this.isDone(it))?it.prev:{p:0,st:"keep"})}:it},
+  begin(id){const td=ymd(today()),L=id?[this.get(id)]:this.due().filter(x=>!this.isDone(x));if(!L[0])return;
+    this.Q={ids:L.map(x=>x.id),i:0,one:!!id};this.open()},
+  open(){let el=$("msess");if(!el){el=document.createElement("div");el.id="msess";el.className="sess mem";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-label","Today's session");document.body.append(el);
+      el.addEventListener("click",e=>{const w=e.target.closest("[data-w]");if(w)this.mark(w)})}
+    document.documentElement.classList.add("insess");this.peek=false;this.drawSess();el.focus&&el.setAttribute("tabindex","-1");el.focus()},
+  close(){const el=$("msess");if(el)el.remove();document.documentElement.classList.remove("insess");this.Q=null;renderAll()},
+  item(){return this.Q&&this.get(this.Q.ids[this.Q.i])},
+  place(it){if(this.Q&&this.Q.rev)return this.Q.rev;const td=ymd(today());if(!it.ses||it.ses.d!==td||it.ses.s>=this.steps(it).length)it.ses={d:td,s:0,r:0};return it.ses},
+  words(it,a,b,num){return it.v.slice(a,b).map((x,j)=>{const i=a+j,W=new Set(x.w||[]);return `<span class="vv">${num?`<sup>${x.v===1&&it.v[0].c!==it.v[it.v.length-1].c?x.c+":1":x.v}</sup>`:""}${x.t.split(" ").map((w,k)=>`<span data-w="${i}.${k}"${W.has(k)?' class="mk"':""}>${esc(w)}</span>`).join(" ")}</span>`}).join("")},
+  mark(el){const it=this.item();if(!it)return;const[i,k]=el.dataset.w.split(".").map(Number),x=it.v[i],W=new Set(x.w||[]);W.has(k)?W.delete(k):W.add(k);el.classList.toggle("mk",W.has(k));if(W.size)x.w=[...W].sort((a,b)=>a-b);else delete x.w;save()},
+  drawSess(){const el=$("msess"),it=this.item();if(!el)return;if(!it){this.close();return}
+    const Q=this.Q,top=t=>`<header><button data-act="memory.closeSess" aria-label="Close">${I_X}</button><span>${t}</span><i></i></header>`;
+    if(Q.end){const N=it.v.length;el.innerHTML=`${top("")}<h2>Passage complete</h2><p class="do">You've recited it for one hundred days</p><div class="pg"><p class="n">${esc(this.title1(it))}</p><div class="tx${it.v[N-1].t.length>220?" small":""}">${esc(it.v[N-1].t)}</div></div><div class="gap2"></div><button class="said" data-act="memory.nextItem">Move to Completed</button>`;return}
+    const vw=this.view(it),s=this.place(it),T=this.steps(vw),p=T[s.s],n=p.b-p.a,many=n>1,x=it.v[p.a],one=VC[it.r.b].length===1;
+    const whole=p.a===0&&p.b===it.v.length;
+    const ten=p.x>1,full=ten&&s.r>=p.x,them=many?"them":"it";
+    const H={y:[whole&&many?"The whole passage":many?"Yesterday's verses":"Yesterday's verse",`Say ${them} from memory ${p.x} times`],all:[whole?"The whole passage":"All your verses",`Say ${them} from memory once`],check:["Check yourself","Tap any word you missed"],
+      read:["Today's new verse",`Read it aloud ${p.x} times`],say:["Now look away",`Say it from memory ${p.x} times`],join:["Today's verses together",`Say them from memory ${p.x} times`]}[p.k];
+    const show=p.k==="read"||p.k==="check"||this.peek||full,big=!many&&x.t.length<=230;
+    const body=(full?`<div class="well"><span class="c">${CHECK}</span></div>`:"")+(show?`<div class="tx${big?"":" small"}"><div>${this.words(it,p.a,p.b,many)}</div></div>`
+      :`<div class="hid"><b>${many?"Say them in order":"Say it aloud"}</b>${many?"Include each verse number":`Begin with “${one?"":numWord(x.c)+", "}${numWord(x.v)}”`}</div>`);
+    const nx=T[s.s+1],after=Q.ids.slice(Q.i+1).map(id=>this.get(id)).find(q=>q&&(Q.rev||q.st!=="done"&&!this.isDone(q)&&!this.waiting(q)));
+    const go=nx?"Next: "+({all:vw.st==="keep"&&vw.n===it.v.length?"the whole passage":"all your verses",check:"check yourself",read:"today's new verse",say:"say it from memory",join:"today's verses together"}[nx.k]):after?`Next: ${esc(this.title1(after))}`:Q.rev?"Finish review":"Finish for today";
+    const btn=full?go:ten?`Tap each time you ${p.k==="read"?"read":"say"} ${them}`:p.k==="check"?(Q.rev?go:"Done"):`I said ${them}`;
+    const L=this.due(),all=L.length,at=L.filter(q=>this.isDone(q)).length+1;
+    el.innerHTML=`${top(Q.rev?`Review · ${esc(this.title1(it))}`:Q.one||all<2?esc(this.title1(it)):`Passage ${Math.min(at,all)} of ${all}`)}<h2>${full?`That's ${numWord(p.x)} times!`:H[0]}</h2><p class="do">${full?"Well done.":H[1]}</p><div class="pg"><p class="n">${esc(this.full(it,p.a,p.b))}</p>${body}${p.k==="read"||p.k==="check"||full?"":`<button class="pk" data-act="memory.peek" aria-pressed="${!!this.peek}">${this.peek?"Hide":"Peek"}</button>`}</div>
+      ${ten?`<div class="cnt${this.bump&&!full?" bump":""}"><p aria-live="polite"><b>${s.r}</b> of ${p.x} times</p><span class="cbar" aria-hidden="true"><i style="width:${s.r/p.x*100}%"></i></span></div>`:`<div class="gap2"></div>`}<button class="said" data-act="memory.said">${btn}</button>`;this.bump=false},
+  /* a short burst over the session; skipped when the phone asks for less motion */
+  confetti(n=70){const el=$("msess");if(!el||RM.matches)return;const b=document.createElement("div");b.className="conf";b.setAttribute("aria-hidden","true");const C=["#ffd27a","#ff9d7a","#f3a6d6","#c79bff","#8fb4ff","#7fe0b5","#ffffff"];
+    b.innerHTML=Array.from({length:n},(_,i)=>{const a=Math.random()*Math.PI*2,r=90+Math.random()*190;return `<i style="background:${C[i%C.length]};--x:${(Math.cos(a)*r).toFixed(0)}px;--y:${(Math.sin(a)*r*.9-90).toFixed(0)}px;--r:${(Math.random()*900-450).toFixed(0)}deg;--d:${(Math.random()*.12).toFixed(2)}s;${i%3?"":"border-radius:50%;"}${i%4?"":"width:6px;height:14px"}"></i>`}).join("");
+    el.append(b);setTimeout(()=>b.remove(),2200)},
+
+  settings:()=>`<p class="lab mem"><i></i>Scripture Memory</p><div class="card"><label class="set"><span>Scripture Memory</span><input type="checkbox" class="sw" id="memSw"></label></div><p class="foot" id="memNote"></p>`,
+  bindSettings(){$("memSw").onchange=e=>{S.memOn=e.target.checked;save();renderAll();toast(S.memOn?"Memory is on. Settings is the gear on Today.":"Memory is off. Settings is in the menu bar.")}},
+  syncSettings(){const n=this.items().length;$("memSw").checked=memOn();$("memNote").textContent=memOn()?"Turn this off to remove Memory from Today and the menu bar. Settings moves back to the menu bar.":`Turn this on to add Memory to Today and the menu bar.${n?` Your ${n} ${n===1?"passage is":"passages are"} still saved.`:""}`},
+  reset(){this.items().forEach(it=>{Object.assign(it,{n:0,p:0,days:0,last:"",st:"learn",learned:"",doneOn:""});delete it.ses;delete it.prev})},
+  setProgress(it,n,days){const N=it.v.length;n=Math.max(0,Math.min(N,Math.floor(+n)||0));days=n<N?0:Math.max(0,Math.min(MEM_DAYS,Math.floor(+days)||0));if(n===it.n&&days===it.days)return;
+    const td=ymd(today());it.p=0;it.n=n;it.days=days;it.st=n<N?"learn":days>=MEM_DAYS?"done":"keep";if(n===N&&(days||!it.learned))it.learned=ymd(addDays(today(),-days-(days&&!this.isDone(it)?1:0)));if(n<N)it.learned="";it.doneOn=it.st==="done"?it.doneOn||td:"";delete it.ses;delete it.prev},
+  actions:{
+    open(el){memory.st={v:"item",id:el.dataset.id};if(location.hash==="#memory")memory.go("item",el.dataset.id);else{memory.render(true);location.hash="memory"}},
+    add(){if(!memory.D||memory.D.id)memory.D={q:"",ver:MEM_VERS.includes(S.ver)?S.ver:"ESV",pace:1,r:null,v:null,start:ymd(today()),n:0,days:0};memory.go(memory.D.v?"check":"form","");if(location.hash!=="#memory")location.hash="memory";const i=$("mRef");if(i&&!i.value)i.focus()},
+    list(){memory.go("list","")},item(){memory.go("item")},resume(){memory.go(memory.D.view||"form",memory.D.id||"")},
+    dropDraft(){memory.D=null;memory.go("list","")},
+    formBack(){const d=memory.D,id=d&&d.id;if(d&&!(d.v&&d.v.some(x=>x.t)))memory.D=null;memory.go(id?"item":"list",id||"")},
+    formBack2(){const d=memory.D;memory.go(d.v&&d.v.some(x=>x.t)?"check":"form")},
+    toForm(){memory.go("form")},toPaste(){memory.go("paste")},toCheck(){memory.go("check")},repaste(){memory.D.v=null;memory.go("paste")},
+    pace(el){memory.D.pace=+el.dataset.n;el.parentNode.querySelectorAll("button").forEach(b=>{const on=b===el;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});const d=memory.D;if(!d.id||d.moved)memory.place0();memory.formSync()},
+    startNow(){const it=memory.get(memory.st.id),old=it.start;it.start=ymd(today());save();renderAll();toast(`${memory.title1(it)} starts today`,()=>{const q=memory.get(it.id);if(q)q.start=old})},
+    async paste(){const box=$("mPaste"),typed=box.value.trim();if(typed){memory.take(typed,"");return}
+      try{let t="",h="";if(navigator.clipboard.read){for(const c of await navigator.clipboard.read()){if(c.types.includes("text/html"))h=await(await c.getType("text/html")).text();if(c.types.includes("text/plain"))t=await(await c.getType("text/plain")).text()}}else t=await navigator.clipboard.readText();
+        if(!t&&!h)throw 0;memory.take(t,h)}catch(e){const m=$("mErr");if(m)m.textContent="Press and hold in the box above, then tap Paste.";if($("mPaste"))$("mPaste").focus()}},
+    fixDraft(el){const x=memory.D.v[+el.dataset.i];memory.box(`Verse ${x.c}:${x.v}`,x.t,t=>{x.t=t;const y=scrollY;memory.keepDraft();memory.render(true);scrollTo(0,y)})},
+    fix(el){const id=memory.st.id,i=+el.dataset.i,x=memory.get(id).v[i];memory.box(memory.full(memory.get(id),i,i+1),x.t,t=>{const q=memory.get(id);if(!q||t===q.v[i].t)return;const old={...q.v[i]};q.v[i].t=t;delete q.v[i].w;save();const y=scrollY;renderAll();scrollTo(0,y);toast("Verse updated",()=>{const z=memory.get(id);if(z)z.v[i]=old})})},
+    read(el){const i=+el.dataset.i;memory.go("read");if(i){const r=$("mv"+i);if(r)r.scrollIntoView({block:"center"})}},
+    edit(){const it=memory.get(memory.st.id);memory.D={id:it.id,q:refTitle(it.r,"-"),r:it.r,ver:it.ver,pace:it.pace||1,n:it.n,days:it.days,v:null,N:it.v.length,start:memory.startOf(it)};memory.go("form",it.id)},
+    toRead(){memory.D=null;memory.go("read")},
+    saveEdit(){const d=memory.D,it=memory.get(d.id),old=JSON.parse(JSON.stringify(it));it.pace=d.pace;it.start=d.start;if(d.moved&&((+d.n||0)!==it.n||(+d.days||0)!==it.days||memory.waiting(it)))it.last="";memory.setProgress(it,d.n,d.days);if(it.pace!==old.pace||it.start!==old.start)delete it.prev;if(it.pace!==old.pace)delete it.ses;memory.D=null;save();memory.go("item",it.id);renderAll();toast("Passage updated",()=>{const z=memory.items(),k=z.findIndex(x=>x.id===old.id);if(k>=0)z[k]=old})},
+    saveNew(){const d=memory.D,v=d.v.filter(x=>x.t);if(!v.length)return;const td=ymd(today());
+      if(d.id){const it=memory.get(d.id),old=JSON.parse(JSON.stringify(it)),k=Math.min(memory.carried(),v.length),grew=k<v.length,done=it.last===td;
+        it.r=d.r;it.ver=d.ver;it.pace=d.pace;it.start=d.start;it.v=v;it.n=k;it.p=Math.min(it.p,k);if(!k)it.last="";if(grew){it.st="learn";it.days=0;it.learned="";it.doneOn=""}else if(it.st==="learn"){it.st="keep";it.days=0;it.learned=td}
+        delete it.ses;delete it.prev;memory.D=null;save();memory.go("item",it.id);renderAll();toast("Passage updated",()=>{const z=memory.items(),j=z.findIndex(x=>x.id===old.id);if(j>=0)z[j]=old});return}
+      const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+      const it={id,r:d.r,ver:d.ver,pace:d.pace,start:d.start,v,n:0,p:0,days:0,st:"learn",last:"",began:td,learned:"",doneOn:""};if(d.start<td)memory.setProgress(it,d.n,d.days);memory.items().push(it);memory.D=null;save();memory.go("item",id);renderAll();toast(`${refTitle(d.r)} added`)},
+    del(){const it=memory.get(memory.st.id),t=memory.title1(it);ask(`Delete ${t}?`,"This removes the passage and its progress. You can undo right after.","Delete Passage",()=>{const L=memory.items(),i=L.findIndex(x=>x.id===it.id),old=L[i];L.splice(i,1);if(memory.D&&memory.D.id===it.id)memory.D=null;save();memory.go("list","");renderAll();toast(`${t} deleted`,()=>{memory.items().splice(i,0,old)})})},
+    again(){const it=memory.get(memory.st.id),old=memory.snap(it);Object.assign(it,{st:"keep",days:0,p:0,doneOn:""});delete it.prev;save();renderAll();toast(`${memory.title1(it)} is back on your list`,()=>Object.assign(memory.get(it.id)||{},old))},
+    toggle(el){const id=el.dataset.id,was=memory.isDone(memory.get(id));
+      const go=()=>{const it=memory.get(id);if(!it)return;const old=JSON.parse(JSON.stringify(it)),t=memory.title1(it);if(was)memory.unfinish(it);else memory.finish(it);save();renderAll();
+        toast(was?`${t} marked not done`:it.st==="done"?`${t} is complete`:`${t} done for today`,()=>{const L=memory.items(),k=L.findIndex(x=>x.id===id);if(k>=0)L[k]=old})};
+      if(!was)popCheck(el,go);else go()},
+    begin(el){memory.begin(el.dataset.id)},
+    review(el){memory.review(el.dataset.id)},
+    closeSess(){memory.close()},
+    peek(){memory.peek=!memory.peek;memory.drawSess()},
+    said(){const it=memory.item(),s=memory.place(it),T=memory.steps(memory.view(it)),x=T[s.s].x,Q=memory.Q;memory.peek=false;
+      if(x>1&&s.r<x){s.r++;memory.bump=true;store();memory.drawSess();if(s.r===x){memory.confetti();const b=document.querySelector("#msess .said");b.disabled=true;setTimeout(()=>{b.disabled=false},600)}return}   // the tenth tap stops to celebrate; the next one moves on
+      s.s++;s.r=0;
+      if(Q.rev&&s.s>=T.length){Q.i++;Q.rev={s:0,r:0};if(Q.i<Q.ids.length)memory.drawSess();else{memory.close();toast("Review finished")}return}
+      if(s.s<T.length){store();memory.drawSess();return}     // a tap only saves on this device; finishing syncs
+      memory.finish(it);save();
+      if(it.st==="done"){memory.Q.end=true;memory.drawSess();memory.confetti(140)}else memory.actions.nextItem()},
+    nextItem(){const Q=memory.Q;Q.end=false;Q.i++;while(Q.i<Q.ids.length){const x=memory.get(Q.ids[Q.i]);if(x&&!memory.isDone(x)&&!memory.waiting(x)&&x.st!=="done")break;Q.i++}
+      if(Q.i<Q.ids.length)memory.drawSess();else{memory.close();toast("Done for today")}}
+  }
+};
+
+const MODULES=[psalm,devotional,bible,memory];   // order on Today. Future: add a prayer-list module before memory, which stays last.
 const MOD=Object.fromEntries(MODULES.map(m=>[m.id,m]));
 
 /* ================= State ================= */
@@ -535,7 +940,7 @@ const PERIODS={
   light:"--off:260px;left:-230px;top:calc(52% - 210px);width:600px;height:420px;background:radial-gradient(closest-side,rgba(255,244,218,.98),rgba(255,214,160,.7) 24%,rgba(250,170,150,.26) 58%,rgba(250,170,150,0))"},
  night:{hi:"Good evening",sky:[["#060720",0],["#0b0c36",12],["#0f104a",24],["#171660",34],["#1f1c70",44],["#2a2482",56],["#241f74",67],["#1c1860",82],["#151349",100]],lx:86,warm:[214,200,255],dark:1,
   light:"--off:-240px;right:-134px;top:-112px;width:380px;height:380px;background:radial-gradient(closest-side,rgba(226,214,255,.36),rgba(180,160,255,.13) 45%,rgba(180,160,255,0))",
-  moon:"--off:-140px;right:34px;top:max(12px,calc(env(safe-area-inset-top) - 3px));width:40px;height:40px;background:radial-gradient(circle at 38% 36%,#fffdf6,#fbeec4 62%,#e6d3a4);box-shadow:0 0 28px rgba(253,237,184,.45)"}};
+  moon:"--off:-140px;right:calc(34px + var(--mgap,0px));top:max(12px,calc(env(safe-area-inset-top) - 3px));width:40px;height:40px;background:radial-gradient(circle at 38% 36%,#fffdf6,#fbeec4 62%,#e6d3a4);box-shadow:0 0 28px rgba(253,237,184,.45)"}};
 const EDGES=[[300,"night","morning"],[720,"morning","afternoon"],[1020,"afternoon","evening"],[1260,"evening","night"]],BLEND=60;   // minutes
 let period="",painted="";
 /* ?time=night previews a period; ?time=20:45 previews a moment */
@@ -580,7 +985,13 @@ const ICON_SET=['<path d="M4 7h9M18 7h2M4 17h3M12 17h8"/><circle cx="15.5" cy="7
 const tabIcon=([o,f],v)=>`<svg viewBox="0 0 24 24" aria-hidden="true"><defs><radialGradient id="tw-${v}" cx=".5" cy=".75" r=".6"><stop class="w1" offset="0"/><stop class="w2" offset=".6"/><stop class="w3" offset="1"/></radialGradient></defs><g class="glow" fill="url(#tw-${v})">${f}</g><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${o}</g></svg>`;
 const TABBED=MODULES.filter(m=>m.tab);
 const VIEWS=["today",...TABBED.map(m=>m.id),"settings"];
-$("tabs").innerHTML=[["today","Today",ICON_TODAY],...TABBED.map(m=>[m.id,m.tab,m.icon]),["settings","Settings",ICON_SET]].map(([v,l,i])=>`<a href="#${v}" data-v="${v}">${tabIcon(i,v)}${esc(l)}</a>`).join("");
+/* With Scripture Memory on, Settings is the gear on Today; with it off, Settings goes back to the menu bar */
+let tabKey="",curView="today";
+function buildTabs(){const on=memOn(),key=String(on);if(key!==tabKey){tabKey=key;
+    $("tabs").innerHTML=[["today","Today",ICON_TODAY],...TABBED.filter(m=>m!==memory||on).map(m=>[m.id,m.tab,m.icon]),...(on?[]:[["settings","Settings",ICON_SET]])].map(([v,l,i])=>`<a href="#${v}" data-v="${v}">${tabIcon(i,v)}${esc(l)}</a>`).join("");
+    $("gear").hidden=$("setBack").hidden=!on;document.documentElement.style.setProperty("--mgap",on?"38px":"0px")}   // the moon moves over for the gear
+  document.querySelectorAll(".tabs a").forEach(a=>{if(a.dataset.v===curView)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")})}
+$("tabs").addEventListener("click",e=>{const a=e.target.closest("a");if(a&&a.dataset.v==="memory")memory.go("list","")});   // the tab always opens the list
 TABBED.forEach(m=>{const sec=document.createElement("section");sec.id="v-"+m.id;sec.className="view";sec.hidden=true;$("v-settings").before(sec);m.mount(sec)});
 $("modSettings").innerHTML=MODULES.map(m=>m.settings?m.settings():"").join("");
 MODULES.forEach(m=>m.bindSettings&&m.bindSettings());
@@ -619,8 +1030,8 @@ function renderSettings(){$("ver").value=S.ver;
   $("vRef").placeholder="e.g. Psalm 23:1";$("vFont").value=(VFONTS.find(x=>x[0]===S.vFont)||VFONTS[0])[0];
   $("vPrev").textContent="This is how your verse will look.";
   $("vNote").textContent=(cv.text||"").trim()?"Your verse shows under the greeting on Today until you change or clear it. Clearing it brings back John 15:5.":"Showing John 15:5 by default. Paste any verse to replace it.";MODULES.forEach(m=>m.syncSettings&&m.syncSettings());renderSync()}
-function renderAll(){renderToday();TABBED.forEach(m=>m.render());renderSettings()}
-$("resetAll").onclick=()=>ask("Reset all progress?","Every section will be marked unread. You can undo right after.","Reset Progress",()=>{const old=JSON.parse(JSON.stringify(S));MODULES.forEach(m=>m.reset());save();renderAll();toast("Progress reset",()=>{S=old})});
+function renderAll(){buildTabs();renderToday();TABBED.forEach(m=>m.render());renderSettings()}
+$("resetAll").onclick=()=>ask("Reset all progress?","Every section will be marked unread. Memory passages stay, and start again from the first verse. You can undo right after.","Reset Progress",()=>{const old=JSON.parse(JSON.stringify(S));MODULES.forEach(m=>m.reset());save();renderAll();toast("Progress reset",()=>{S=old})});
 
 /* ================= Sync (Supabase) ================= */
 let SY=null,syncSt="off",syncMsg="",syncForm=null,syncErr="",pushT;
@@ -672,9 +1083,8 @@ addEventListener("online",pull);
 setInterval(()=>{const p=period;applyTime();if(p!==period)renderToday()},60000);
 
 /* ================= Router ================= */
-function route(){const h=location.hash.slice(1),v=VIEWS.includes(h)?h:"today";
+function route(){const h=location.hash.slice(1),v=VIEWS.includes(h)&&(h!=="memory"||memOn())?h:"today";curView=v;
   document.querySelectorAll(".view").forEach(s=>s.hidden=s.id!=="v-"+v);
-  document.querySelectorAll(".tabs a").forEach(a=>{if(a.dataset.v===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
   renderAll();window.scrollTo(0,0);hfade();
   $("sbarT").textContent=v==="today"?fmt(today(),{weekday:"long",month:"long",day:"numeric"}):v==="settings"?"Settings":MOD[v].tab==="Bible"?"Bible Reading":MOD[v].tab;if(MOD[v]&&MOD[v].onShow)MOD[v].onShow()}
 const hfade=()=>document.documentElement.style.setProperty("--hfade",Math.max(0,1-scrollY/140).toFixed(3));
